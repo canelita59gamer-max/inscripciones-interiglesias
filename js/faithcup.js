@@ -645,13 +645,12 @@
           <div class="gold"><small>Inscripción</small><b>${money(c.inscripcion)}</b></div>
           <div class="gold"><small>Campeón</small><b>${premio}</b></div>
           <div><small>Cancha</small><b>${esc(c.cancha)}</b></div>
-          <div><small>Inscritos</small><b>${c.inscritos} de ${c.maxEquipos}</b></div>
+          <div><small>Equipos</small><b>Máximo ${c.maxEquipos}</b></div>
           <div class="wide"><small>Cuándo juega</small><b>${esc(c.cuando)}</b></div>
           <div class="wide"><small>Equipo</small><b>${esc(c.jugadores)}</b></div>
           <div class="wide"><small>Partidos</small><b>${esc(c.partido)}</b></div>
           <div class="wide"><small>Para abrir</small><b>Mínimo ${c.minEquipos} equipos · máximo ${c.maxEquipos}</b></div>
         </div>
-        ${cuposBlock(c)}
         <button class="btn btn--glass btn--block" type="button" data-go="premios" data-close data-cat="${c.id}" style="margin-bottom:8px">Ver premios</button>
         <button class="btn btn--lime btn--block" type="button" data-reg="${c.id}">Inscribir equipo en ${esc(c.nombre)}</button>`;
     },
@@ -712,7 +711,6 @@
       return `<h3 id="sheet-title">Más</h3><p class="sub">Todo lo demás del torneo.</p>
         <div class="menu">
           <button type="button" data-sheet="redes"><span>📲</span>Síguenos<small>Instagram, TikTok, YouTube</small></button>
-          <button type="button" data-sheet="inscritos"><span>⛪</span>Inscritos<small>Quiénes ya están</small></button>
           <button type="button" data-sheet="reglamento"><span>📋</span>Reglamento<small>Las reglas claras</small></button>
           <button type="button" data-sheet="faq"><span>❓</span>Preguntas<small>Lo que siempre preguntan</small></button>
           <button type="button" data-sheet="causa"><span>🎁</span>Misión Navidad<small>Regalos para niños</small></button>
@@ -796,8 +794,8 @@
     const f = fase();
     if (c.inscritos >= c.maxEquipos) return { cls: 'full', txt: 'Llena' };
     if (f === 'antes') return C.inscripcion && C.inscripcion.preinscripcion
-      ? { cls: 'open', txt: `${c.maxEquipos - c.inscritos} cupos` } : { cls: 'soon', txt: 'Abre 23 nov' };
-    if (f === 'abiertas') return { cls: 'open', txt: `${c.maxEquipos - c.inscritos} cupos` };
+      ? { cls: 'open', txt: 'Abierta' } : { cls: 'soon', txt: 'Abre 23 nov' };
+    if (f === 'abiertas') return { cls: 'open', txt: 'Abierta' };
     if (c.inscritos < c.minEquipos) return { cls: 'closed', txt: 'No abre' };
     return { cls: 'closed', txt: 'Cerrada' };
   }
@@ -812,8 +810,10 @@
       ${names.length ? `<div class="cupos__names">${names.map(n => `<span>⛪ ${esc(n)}</span>`).join('')}</div>` : `<p class="cupos__empty">Aún no hay equipos. Faltan ${c.minEquipos} para abrir.</p>`}
     </div>`;
   }
+  // El número de inscritos y sus nombres ya no se muestran al público
   function renderLive() {
-    const el = $('#live'); if (!el) return;
+    const el = $('#live'); if (el) el.remove();
+    return;
     const total = C.categorias.reduce((n, c) => n + c.inscritos, 0);
     const names = C.categorias.flatMap(c => (c.iglesias || []).map(n => `${n} · ${c.nombre}`));
     el.innerHTML = total
@@ -859,7 +859,6 @@
           <h3 class="ccard__name">${esc(c.nombre)}</h3>
           <p class="ccard__age">${esc(c.edad)}</p>
           <div class="ccard__chips"><span>${esc(c.cancha)}</span><span>${esc(c.cuando.split(' + ')[0])}</span></div>
-          <div class="ccard__cupo"><span><b>${c.inscritos}</b> de ${c.maxEquipos} equipos</span><div class="bar"><i style="width:${Math.min(100, c.inscritos / c.maxEquipos * 100)}%"></i></div></div>
           <div class="ccard__foot">
             <div class="ccard__prize"><small>Campeón${c.premio.tipo === 'dinero' ? ' · hasta' : ''}</small><b>${premio}</b></div>
             <span class="ccard__open" aria-hidden="true">+</span>

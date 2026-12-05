@@ -155,13 +155,13 @@
   /* ---------------- Pantallas ---------------- */
   function vCategoria() {
     const f = abierta();
-    return `<p class="rg-lead">${f.pre ? '<span class="rg-pill">Pre-inscripción</span> ' : ''}Elige dónde va a jugar tu equipo. Los cupos se actualizan en vivo.</p>
+    return `<p class="rg-lead">${f.pre ? '<span class="rg-pill">Pre-inscripción</span> ' : ''}Elige dónde va a jugar tu equipo.</p>
       <div class="rg-cats">${C.categorias.map(c => {
         const libres = c.maxEquipos - c.inscritos, llena = libres <= 0;
         return `<button type="button" class="rg-cat ${THEME[c.id]} ${state.categoria === c.id ? 'is-on' : ''}" data-cat="${c.id}" ${llena ? 'disabled' : ''}>
           <span class="rg-cat__name">${esc(c.nombre)}</span>
           <span class="rg-cat__age">${esc(c.edad)} · ${esc(c.nacimiento)}</span>
-          <span class="rg-cat__row"><b>${money(c.inscripcion)}</b><i>${llena ? 'Llena' : libres === 1 ? '¡Último cupo!' : `${libres} cupos libres`}</i></span>
+          <span class="rg-cat__row"><b>${money(c.inscripcion)}</b><i>${llena ? 'Llena' : 'Cupos disponibles'}</i></span>
           <span class="rg-cat__check">${IC.check}</span>
         </button>`;
       }).join('')}</div>`;
