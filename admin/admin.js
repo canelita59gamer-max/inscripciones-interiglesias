@@ -1,5 +1,5 @@
 /* =========================================================
-   Panel del organizador · Faith Cup Navideña 2026
+   Panel del organizador · torneo de micro Arena Sports 2027
    Entra con Google. Solo los correos admin de las reglas de
    Firebase pueden leer o cambiar algo: si otra cuenta entra,
    Firebase le niega los datos aunque vea esta pantalla.
@@ -17,9 +17,9 @@
   firebase.initializeApp(R.firebase);
   const auth = firebase.auth(), db = firebase.firestore();
   const EQ = db.collection(R.coleccionPrivada), PUB = db.collection(R.coleccionPublica);
-  const CFG = db.collection('fc26_config').doc('estado');
-  const DON = db.collection('fc26_donaciones'), REG = db.collection('fc26_regalos');
-  const KEY = db.collection('fc26_privado').doc('donar');
+  const CFG = db.collection((R.prefijo || 'ac27_') + 'config').doc('estado');
+  const DON = db.collection((R.prefijo || 'ac27_') + 'donaciones'), REG = db.collection((R.prefijo || 'ac27_') + 'regalos');
+  const KEY = db.collection((R.prefijo || 'ac27_') + 'privado').doc('donar');
 
   let teams = [], donors = [], filter = 'todas', query = '', dquery = '', open = new Set(), publico = 0, clave = '', unsub = [];
 
@@ -91,8 +91,8 @@
   function waTo(t) {
     const c = CAT(t.categoria);
     const m = t.pagado
-      ? `Hola ${t.responsable}, confirmamos el pago de ${t.iglesia} en ${c.nombre}. ¡Su cupo en la Faith Cup Navideña 2026 está asegurado! Recuerden los 5 regalos de la Misión Navidad.`
-      : `Hola ${t.responsable}, recibimos la inscripción de ${t.iglesia} en ${c.nombre} para la Faith Cup Navideña 2026. Para asegurar el cupo falta el pago de ${money(c.inscripcion)}.`;
+      ? `Hola ${t.responsable}, confirmamos el pago de ${t.iglesia} en ${c.nombre}. ¡Su cupo en ${window.FAITHCUP.nombre} ${window.FAITHCUP.anio} está asegurado! Pronto les llega el acceso al Camerino.`
+      : `Hola ${t.responsable}, recibimos la inscripción de ${t.iglesia} en ${c.nombre} para ${window.FAITHCUP.nombre} ${window.FAITHCUP.anio}. Para asegurar el cupo falta el pago de ${money(c.inscripcion)}.`;
     return `https://wa.me/${waNum(t.telefono)}?text=${encodeURIComponent(m)}`;
   }
   function render() {

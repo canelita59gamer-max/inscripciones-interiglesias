@@ -1,9 +1,12 @@
 /* =========================================================
-   FAITH CUP NAVIDEÑA 2026 · Inscripción en la página
-   Paso a paso: categoría → iglesia → jugadores → compromiso
-   Guarda en Firebase (torneo-interiglesias):
-     fc26_equipos  → datos completos (nadie los puede leer desde la web)
-     fc26_publico  → solo iglesia + categoría (para contar cupos)
+   TORNEO DE MICRO ARENA SPORTS 2027 · Inscripción en la página
+   Paso a paso: inscripción (lo que incluye) → equipo → jugadores → compromiso
+   Usa colecciones propias (prefijo en config.js), no las de la Faith Cup.
+   Guarda en Firebase (por ahora el mismo proyecto torneo-interiglesias):
+     ac27_equipos  → datos completos (nadie los puede leer desde la web)
+     ac27_publico  → solo nombre del equipo + categoría (para contar cupos)
+   El campo se sigue llamando "iglesia" por dentro para que el panel admin funcione igual:
+   ahí va el nombre del equipo.
    ========================================================= */
 (function () {
   'use strict';
@@ -13,7 +16,8 @@
   const money = n => '$' + Number(n).toLocaleString('es-CO');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const hasGsap = typeof window.gsap !== 'undefined';
-  const DRAFT = 'fc26-borrador';
+  const DRAFT = (R.prefijo || 'ac27_') + 'borrador';
+  const NOMBRE = C.nombre + ' ' + C.anio;
 
   /* ---------------- Firebase ---------------- */
   let db = null;
@@ -32,23 +36,6 @@
       window.FCApp && window.FCApp.refreshCupos();
       if (isOpen() && state.step === 0) render();
     }, err => console.warn('No se pudieron leer los cupos', err));
-    // Regalos y ranking en vivo (los actualiza el organizador desde el panel)
-    // Total = regalos que anota el organizador (equipos + sin registro) + regalos registrados por QR
-    let base = 0, qr = 0;
-    const push = () => {
-      C.donaciones.regalos = base + qr;
-      window.FCApp && window.FCApp.refreshDonaciones && window.FCApp.refreshDonaciones();
-    };
-    db.collection('fc26_config').doc('estado').onSnapshot(s => {
-      const d = s.data() || {};
-      base = d.regalos || 0;
-      C.donaciones.ranking = Array.isArray(d.ranking) ? d.ranking : [];
-      push();
-    }, err => console.warn('No se pudieron leer los regalos', err));
-    db.collection('fc26_regalos').onSnapshot(s => {
-      qr = 0; s.forEach(d => { qr += Number(d.data().cantidad) || 0; });
-      push();
-    }, err => console.warn('No se pudieron leer los regalos por QR', err));
   }
 
   /* ---------------- Estado ---------------- */
@@ -87,8 +74,8 @@
   /* ---------------- Fases ---------------- */
   function abierta() {
     const now = new Date(), abre = new Date(C.fechas.abreInscripcion), cierra = new Date(C.fechas.cierraInscripcion);
-    if (now > cierra) return { ok: false, txt: 'Las inscripciones cerraron el 6 de diciembre.' };
-    if (now < abre && !R.preinscripcion) return { ok: false, txt: 'Las inscripciones abren el lunes 23 de noviembre.' };
+    if (now > cierra) return { ok: false, txt: 'Las inscripciones cerraron el ' + C.textoFechas.cierra + '.' };
+    if (now < abre && !R.preinscripcion) return { ok: false, txt: 'Las inscripciones abren el ' + C.textoFechas.abre + '.' };
     return { ok: true, pre: now < abre };
   }
 
@@ -99,7 +86,7 @@
     const y = Number(p.nacimiento.slice(0, 4));
     if (!y || y < 1940 || y > new Date().getFullYear()) return { ok: false, txt: 'Fecha no válida' };
     const okDesde = c.anioDesde == null || y >= c.anioDesde, okHasta = c.anioHasta == null || y <= c.anioHasta;
-    const edad = 2026 - y;
+    const edad = new Date().getFullYear() - y;
     if (okDesde && okHasta) return { ok: true, txt: `${edad} años · entra en ${c.nombre}` };
     return { ok: false, txt: `Nacido en ${y}: ${c.nombre} es para ${c.nacimiento}` };
   }
@@ -111,7 +98,7 @@
     const c = cat(), err = [];
     if (step === 0 && !c) err.push('Elige una categoría.');
     if (step === 1) {
-      if (state.iglesia.trim().length < 3) err.push('Escribe el nombre de la iglesia.');
+      if (state.iglesia.trim().length < 3) err.push('Escribe el nombre del equipo.');
       if (state.responsable.trim().length < 3) err.push('Escribe el nombre del responsable.');
       if (state.telefono.replace(/\D/g, '').length < 10) err.push('El WhatsApp debe tener 10 números.');
     }
@@ -128,7 +115,6 @@
       }
     }
     if (step === 3) {
-      if (!state.regalos) err.push('Confirma el compromiso de los 5 regalos.');
       if (!state.datos) err.push('Autoriza el tratamiento de datos e imagen.');
       if (!state.exoneracion) err.push('Acepta la exoneración de responsabilidad.');
     }
@@ -148,14 +134,21 @@
     back: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
     wa: '<svg viewBox="0 0 32 32" class="fill"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm5.8 15.7c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 2.1.9 3 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.6-.4z"/></svg>'
   };
-  const STEPS = ['Categoría', 'Iglesia', 'Jugadores', 'Compromiso'];
+  const STEPS = ['Inscripción', 'Equipo', 'Jugadores', 'Compromiso'];
   const THEME = { mini: 'c-mini', pre: 'c-pre', juvenil: 'c-juvenil', libre: 'c-libre', voley: 'c-voley' };
   const wa = msg => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
 
   /* ---------------- Pantallas ---------------- */
   function vCategoria() {
     const f = abierta();
-    return `<p class="rg-lead">${f.pre ? '<span class="rg-pill">Pre-inscripción</span> ' : ''}Elige dónde va a jugar tu equipo.</p>
+    const inc = C.incluye || [];
+    const big = inc.filter(x => x.destacado), rest = inc.filter(x => !x.destacado);
+    const incluye = inc.length ? `<div class="rg-inc">
+        <p class="rg-inc__t">Tu inscripción incluye</p>
+        <div class="rg-inc__big">${big.map(x => `<div class="rg-inc__card"><span>${x.icono}</span><b>${esc(x.titulo)}</b><small>${esc(x.texto)}</small></div>`).join('')}</div>
+        <ul class="rg-inc__list">${rest.map(x => `<li><span>${x.icono}</span>${esc(x.titulo)}</li>`).join('')}</ul>
+      </div>` : '';
+    return `<p class="rg-lead">${f.pre ? '<span class="rg-pill">Pre-inscripción</span> ' : ''}${C.categorias.length > 1 ? 'Elige dónde va a jugar tu equipo.' : 'Micro 5 vs 5 · toda la inscripción va a premios.'}</p>
       <div class="rg-cats">${C.categorias.map(c => {
         const libres = c.maxEquipos - c.inscritos, llena = libres <= 0;
         return `<button type="button" class="rg-cat ${THEME[c.id]} ${state.categoria === c.id ? 'is-on' : ''}" data-cat="${c.id}" ${llena ? 'disabled' : ''}>
@@ -164,7 +157,7 @@
           <span class="rg-cat__row"><b>${money(c.inscripcion)}</b><i>${llena ? 'Llena' : 'Cupos disponibles'}</i></span>
           <span class="rg-cat__check">${IC.check}</span>
         </button>`;
-      }).join('')}</div>`;
+      }).join('')}</div>${incluye}`;
   }
   function field(id, label, icon, val, ph, type = 'text', extra = '') {
     return `<label class="rg-field"><span class="rg-field__lbl">${label}</span>
@@ -172,8 +165,7 @@
   }
   function vIglesia() {
     return `<p class="rg-lead">¿Quién representa al equipo? Te escribimos a este WhatsApp para confirmar el pago.</p>
-      ${field('rg-iglesia', 'Nombre de la iglesia', IC.church, state.iglesia, 'Ej. Iglesia Central', 'text', 'maxlength="80" autocomplete="organization"')}
-      ${field('rg-equipo', 'Nombre del equipo <small>(opcional)</small>', IC.shield, state.equipo, 'Ej. Los Leones de Judá', 'text', 'maxlength="60"')}
+      ${field('rg-iglesia', 'Nombre del equipo', IC.shield, state.iglesia, 'Ej. Los Galácticos FC', 'text', 'maxlength="60" autocomplete="organization"')}
       ${field('rg-resp', 'Responsable del equipo', IC.user, state.responsable, 'Nombre y apellido', 'text', 'maxlength="80" autocomplete="name"')}
       ${field('rg-tel', 'WhatsApp del responsable', IC.phone, state.telefono, '300 000 0000', 'tel', 'maxlength="20" inputmode="tel" autocomplete="tel"')}`;
   }
@@ -226,19 +218,12 @@
   }
   function vCompromiso() {
     const c = cat();
-    return `<div class="rg-mission">
-        <div class="rg-mission__gifts" aria-hidden="true">${'<span></span>'.repeat(5)}</div>
-        <p class="rg-mission__eyebrow">Misión Navidad</p>
-        <p class="rg-mission__t">Tu equipo trae <b>5 regalos</b> para niños</p>
-        <p class="rg-mission__d">Juguetes nuevos o ropa en buen estado, al inscribirse o antes del primer partido. Todo va a niños de una fundación aliada.</p>
-      </div>
-      ${check('regalos', state.regalos, 'Nos comprometemos a traer mínimo 5 regalos', '', IC.gift)}
-      ${check('datos', state.datos, 'Autorizo el tratamiento de datos e imagen de los jugadores',
+    return `      ${check('datos', state.datos, 'Autorizo el tratamiento de datos e imagen de los jugadores',
         'Al registrar este equipo, quien inscribe declara contar con la autorización de cada jugador (o de su acudiente, si es menor de edad) para el tratamiento de sus datos personales conforme a la Ley 1581 de 2012 y al artículo 15 de la Constitución Política de Colombia, así como para el uso de su imagen en fotografías y videos del torneo, de acuerdo con la Ley 23 de 1982 sobre derechos de autor. Ninguna imagen de los participantes será usada, publicada o explotada por terceros sin autorización previa.', IC.shield)}
       ${check('exoneracion', state.exoneracion, 'Acepto la exoneración de responsabilidad por lesiones',
-        'Quien inscribe declara que cada jugador participa en el torneo de forma voluntaria y bajo su propia responsabilidad, conociendo los riesgos físicos propios de la actividad deportiva. En consecuencia, exonera a la organización del torneo, sus directivos, colaboradores e iglesias participantes de cualquier responsabilidad por lesiones, daños físicos, accidentes o afectaciones a la salud que puedan presentarse antes, durante o después de los partidos.', IC.user)}
+        'Quien inscribe declara que cada jugador participa en el torneo de forma voluntaria y bajo su propia responsabilidad, conociendo los riesgos físicos propios de la actividad deportiva. En consecuencia, exonera a la organización del torneo, sus directivos, colaboradores y equipos participantes de cualquier responsabilidad por lesiones, daños físicos, accidentes o afectaciones a la salud que puedan presentarse antes, durante o después de los partidos.', IC.user)}
       <div class="rg-summary">
-        <div><small>Iglesia</small><b>${esc(state.iglesia)}</b></div>
+        <div><small>Equipo</small><b>${esc(state.iglesia)}</b></div>
         <div><small>Categoría</small><b>${esc(c.nombre)}</b></div>
         <div><small>Jugadores</small><b>${state.jugadores.length}</b></div>
         <div><small>Inscripción</small><b>${money(c.inscripcion)}</b></div>
@@ -249,7 +234,7 @@
     return `<div class="rg-done">
       <div class="ticket ${THEME[c.id]}">
         <div class="ticket__top">
-          <span class="ticket__brand">Faith Cup Navideña 2026</span>
+          <span class="ticket__brand">${esc(NOMBRE)}</span>
           <span class="ticket__code">#${esc(d.codigo)}</span>
         </div>
         <p class="ticket__iglesia">${esc(d.iglesia)}</p>
@@ -257,16 +242,16 @@
         <div class="ticket__grid">
           <div><small>Categoría</small><b>${esc(c.nombre)}</b></div>
           <div><small>Jugadores</small><b>${d.jugadores}</b></div>
-          <div><small>Fechas</small><b>9 – 13 dic</b></div>
+          <div><small>Fechas</small><b>${esc(C.fechasCorto)}</b></div>
           <div><small>Estado</small><b class="pend">Pendiente de pago</b></div>
         </div>
         <div class="ticket__cut" aria-hidden="true"></div>
-        <p class="ticket__foot">🎁 ${d.pre ? 'Pre-inscripción' : 'Inscripción'} recibida · trae tus 5 regalos</p>
+        <p class="ticket__foot">⚽ ${d.pre ? 'Pre-inscripción' : 'Inscripción'} recibida · tu Camerino llega pronto</p>
       </div>
       <ol class="rg-next">
         <li><b>Te escribimos al WhatsApp</b> ${esc(d.telefono)} para confirmar el pago de ${money(c.inscripcion)}.</li>
         <li><b>Con el pago</b>, tu cupo queda asegurado.</li>
-        <li><b>Prepara los 5 regalos</b> para la Misión Navidad.</li>
+        <li><b>Te mandamos el acceso al Camerino</b>, la app de tu equipo.</li>
       </ol>
       <p class="rg-tip">Toma captura de este boleto.</p>
     </div>`;
@@ -279,7 +264,7 @@
     const body = $('#rg-body'), s = state.step;
     const f = abierta();
     $('#rg-steps').innerHTML = state.done ? '' : STEPS.map((t, i) => `<span class="${i < s ? 'done' : i === s ? 'on' : ''}"><i>${i < s ? IC.check : i + 1}</i>${t}</span>`).join('');
-    $('#rg-title').innerHTML = state.done ? '¡Equipo <em>inscrito</em>!' : ['Elige la <em>categoría</em>', 'Tu <em>iglesia</em>', 'Arma tu <em>plantilla</em>', 'El <em>compromiso</em>'][s];
+    $('#rg-title').innerHTML = state.done ? '¡Equipo <em>inscrito</em>!' : [C.categorias.length > 1 ? 'Elige la <em>categoría</em>' : 'Tu <em>inscripción</em>', 'Tu <em>equipo</em>', 'Arma tu <em>plantilla</em>', 'El <em>compromiso</em>'][s];
     if (!f.ok && !state.done) {
       body.innerHTML = `<p class="rg-lead">${f.txt}</p>`;
       $('#rg-foot').innerHTML = '';
@@ -398,7 +383,7 @@
       categoria: c.id, iglesia, equipo: state.equipo.trim(), responsable: state.responsable.trim(),
       telefono: state.telefono.replace(/[^\d+]/g, ''),
       jugadores: state.jugadores.map(p => ({ nombre: p.nombre.trim(), tipoDoc: p.tipoDoc, numDoc: p.numDoc.trim(), nacimiento: p.nacimiento, genero: p.genero || '' })),
-      regalos: true, datos: true, exoneracion: true, estado: 'pendiente', pagado: false, creado: ts
+      torneo: NOMBRE, datos: true, exoneracion: true, estado: 'pendiente', pagado: false, creado: ts
     });
     batch.set(pub, { iglesia, categoria: c.id, creado: ts });
     try {
@@ -416,7 +401,7 @@
 
   /* ---------------- Celebración ---------------- */
   function burst() {
-    const box = $('#rg'), colors = ['#c8f000', '#e3262f', '#f2c14e', '#ffffff'];
+    const box = $('#rg'), colors = ['#2ee6ff', '#8b5cf6', '#f2c14e', '#ffffff'];
     for (let i = 0; i < 46; i++) {
       const s = document.createElement('i'); s.className = 'rg-confetti';
       s.style.background = colors[i % 4]; s.style.left = 50 + (Math.random() - .5) * 20 + '%';
@@ -433,6 +418,11 @@
   function open(catId) {
     if (state.done) state = fresh();
     const d = !state.categoria && load(); if (d) state = d;
+    // con una sola categoría, ya queda elegida
+    if (!state.categoria && C.categorias.length === 1) {
+      state.categoria = C.categorias[0].id; const c = cat();
+      while (state.jugadores.length < c.minJugadores) state.jugadores.push(blankPlayer()); fixDocs();
+    }
     if (catId && C.categorias.some(c => c.id === catId)) {
       if (state.categoria !== catId) { state.categoria = catId; const c = cat(); state.jugadores = state.jugadores.slice(0, c.maxJugadores); while (state.jugadores.length < c.minJugadores) state.jugadores.push(blankPlayer()); fixDocs(); }
       state.step = Math.max(state.step, 1);
@@ -456,7 +446,7 @@
       if (b.dataset.rg === 'back') go(state.step - 1);
       if (b.dataset.rg === 'close') close();
     });
-    $('#rg-wa').href = wa('Hola, tengo una duda sobre la inscripción a la Faith Cup Navideña 2026.');
+    $('#rg-wa').href = wa('Hola, tengo una duda sobre la inscripción a ' + NOMBRE + '.');
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) close(); });
     // cualquier botón con data-reg abre la inscripción (data-reg="libre" la abre en esa categoría)
     document.addEventListener('click', e => {

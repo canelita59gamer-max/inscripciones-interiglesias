@@ -1,5 +1,6 @@
 /* =========================================================
-   FAITH CUP NAVIDEÑA 2026 · app de una sola pantalla
+   TORNEO DE MICRO ARENA SPORTS 2027 · app de una sola pantalla
+   (copia de la app de la Faith Cup Navideña, sin la parte navideña)
    Vistas con barra inferior, escenas 3D (three.js) y GSAP
    ========================================================= */
 (function () {
@@ -15,6 +16,7 @@
 
   const money = n => '$' + Number(n).toLocaleString('es-CO');
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const NOMBRE = C.nombre + ' ' + C.anio;
   const waLink = msg => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
 
   /* ---------------- Fase del torneo ---------------- */
@@ -31,50 +33,6 @@
   }
 
   /* =========================================================
-     NIEVE (2D, siempre visible)
-     ========================================================= */
-  function snow() {
-    const cv = $('#snow'); const ctx = cv.getContext('2d');
-    let w, h, dpr, flakes = [];
-    function make(anywhere) {
-      const depth = Math.random();                       // 0 lejos · 1 cerca
-      const r = (0.8 + depth * depth * 3.6) * dpr;
-      return { x: Math.random() * w, y: anywhere ? Math.random() * h : -20, r, depth,
-        vy: (0.25 + depth * 1.1) * dpr * (calm ? 0.45 : 1), sway: Math.random() * 6.28,
-        vs: 0.006 + Math.random() * 0.012, o: 0.35 + depth * 0.6 };
-    }
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = cv.width = innerWidth * dpr; h = cv.height = innerHeight * dpr;
-      const n = Math.min(170, Math.round(innerWidth / 5));
-      flakes = Array.from({ length: n }, () => make(true));
-    }
-    let wind = 0, tilt = 0;
-    addEventListener('pointermove', e => { wind = (e.clientX / innerWidth - 0.5) * 1.4; }, { passive: true });
-    addEventListener('deviceorientation', e => { if (e.gamma != null) tilt = Math.max(-1, Math.min(1, e.gamma / 30)); }, { passive: true });
-    function loop() {
-      if (!document.hidden) {
-        ctx.clearRect(0, 0, w, h);
-        for (const f of flakes) {
-          f.sway += f.vs;
-          f.x += (Math.sin(f.sway) * 0.5 + (wind + tilt) * (0.4 + f.depth)) * dpr;
-          f.y += f.vy;
-          if (f.y > h + 20) Object.assign(f, make(false));
-          if (f.x < -20) f.x = w + 10; if (f.x > w + 20) f.x = -10;
-          const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-          g.addColorStop(0, `rgba(255,255,255,${f.o})`);
-          g.addColorStop(f.depth > 0.85 ? 0.35 : 0.6, `rgba(255,255,255,${f.o * 0.6})`);
-          g.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
-        }
-      }
-      requestAnimationFrame(loop);
-    }
-    addEventListener('resize', resize); resize(); loop();
-  }
-
-  /* =========================================================
      3D (three.js)
      ========================================================= */
   // Mapa de reflejos: estudio oscuro con franjas de luz (da el brillo "premium" al metal)
@@ -85,7 +43,7 @@
     g.fillStyle = bg; g.fillRect(0, 0, 1024, 512);
     const strip = (x, y, wd, ht, col, blur) => { g.filter = `blur(${blur}px)`; g.fillStyle = col; g.fillRect(x, y, wd, ht); };
     strip(80, 60, 260, 70, '#ffffff', 18); strip(600, 40, 340, 50, '#fff6dc', 22);
-    strip(420, 300, 200, 160, '#c8f000', 50); strip(0, 340, 160, 120, '#e3262f', 50);
+    strip(420, 300, 200, 160, '#2ee6ff', 50); strip(0, 340, 160, 120, '#8b5cf6', 50);
     strip(850, 260, 170, 200, '#f2c14e', 50); g.filter = 'none';
     const tex = new THREE.CanvasTexture(c); tex.mapping = THREE.EquirectangularReflectionMapping;
     const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromEquirectangular(tex).texture;
@@ -165,7 +123,7 @@
   addEventListener('pointermove', e => { pointer.x = e.clientX / innerWidth - 0.5; pointer.y = e.clientY / innerHeight - 0.5; }, { passive: true });
   addEventListener('deviceorientation', e => { if (e.gamma != null) { pointer.x = Math.max(-.5, Math.min(.5, e.gamma / 60)); pointer.y = Math.max(-.5, Math.min(.5, (e.beta - 45) / 90)); } }, { passive: true });
 
-  // ---- Escena de inicio: esfera navideña de fútbol + bokeh + bolas flotando
+  // ---- Escena de inicio: balón gigante + bokeh + balones flotando
   function homeScene() {
     const canvas = $('#stage-home');
     const renderer = makeRenderer(canvas);
@@ -176,24 +134,19 @@
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.25));
     const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 4, 5); scene.add(key);
-    const rimR = new THREE.PointLight(0xff3344, 3, 14); rimR.position.set(-4, -1, 2); scene.add(rimR);
+    const rimR = new THREE.PointLight(0x7c5cff, 3, 14); rimR.position.set(-4, -1, 2); scene.add(rimR);
     const rimG = new THREE.PointLight(0xf2c14e, 2.5, 14); rimG.position.set(4, -2, 1); scene.add(rimG);
 
     // Esfera principal
     const orn = new THREE.Group();
-    const ball = soccerBall(1, 0xc8f000, 0x0b0e02, { metalness: .25, roughness: .16, emissive: 0x1c2600, envMapIntensity: .7 });
+    const ball = soccerBall(1, 0x2ee6ff, 0x031014, { metalness: .25, roughness: .16, emissive: 0x002a33, envMapIntensity: .7 });
     orn.add(ball);
-    const gold = new THREE.MeshStandardMaterial({ color: 0xf2c14e, metalness: 1, roughness: 0.25, envMapIntensity: 1.6 });
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.26, 32), gold); cap.position.y = 1.05; orn.add(cap);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.03, 12, 32), gold); ring.position.y = 1.25; orn.add(ring);
-    const string = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 6, 6), new THREE.MeshBasicMaterial({ color: 0x777766 }));
-    string.position.y = 4.35; orn.add(string);
-    const pivot = new THREE.Group(); pivot.add(orn); orn.position.y = -1.2; pivot.position.set(2.2, 2.8, -1.5);
+    const pivot = new THREE.Group(); pivot.add(orn); orn.position.y = 0; pivot.position.set(2.2, 2.8, -1.5);
     scene.add(pivot);
 
     // Bolas pequeñas y balones flotando
     const minis = [];
-    [[0xe3262f, -2.6, 2.2, -2, .42], [0xf2c14e, -3.2, -2.4, -3, .36], [0xe3262f, 1.4, -3.6, -4, .5], [0xc8f000, -1.4, 4, -5, .4]]
+    [[0x8b5cf6, -2.6, 2.2, -2, .42], [0xf2c14e, -3.2, -2.4, -3, .36], [0x8b5cf6, 1.4, -3.6, -4, .5], [0x2ee6ff, -1.4, 4, -5, .4]]
       .forEach(([col, x, y, z, s]) => {
         const m = new THREE.Mesh(new THREE.SphereGeometry(s, 48, 48), new THREE.MeshPhysicalMaterial({ color: col, metalness: .7, roughness: .15, clearcoat: 1, envMapIntensity: 1.3 }));
         m.position.set(x, y, z); m.userData = { y, ph: Math.random() * 6 }; scene.add(m); minis.push(m);
@@ -202,9 +155,9 @@
       const b = soccerBall(s, 0xf4f6f1, 0x111111); b.position.set(x, y, z); b.userData = { y, ph: Math.random() * 6 }; scene.add(b); minis.push(b);
     });
 
-    // Bokeh: luces navideñas desenfocadas al fondo
+    // Bokeh: luces de estadio desenfocadas al fondo
     const N = 70, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
-    const palette = [new THREE.Color(0xc8f000), new THREE.Color(0xe3262f), new THREE.Color(0xf2c14e), new THREE.Color(0xffffff)];
+    const palette = [new THREE.Color(0x2ee6ff), new THREE.Color(0x8b5cf6), new THREE.Color(0xf2c14e), new THREE.Color(0xffffff)];
     for (let i = 0; i < N; i++) {
       pos[i * 3] = (Math.random() - .5) * 18; pos[i * 3 + 1] = (Math.random() - .5) * 12; pos[i * 3 + 2] = -6 - Math.random() * 8;
       const c = palette[i % 4]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
@@ -259,14 +212,14 @@
     scene.add(new THREE.AmbientLight(0xffffff, .25));
     const key = new THREE.SpotLight(0xfff4dc, 2.6, 30, .55, .6); key.position.set(3, 8, 5); scene.add(key);
     const fill = new THREE.DirectionalLight(0xffe3a8, .7); fill.position.set(-4, 3, 4); scene.add(fill);
-    const rim = new THREE.PointLight(0xc8f000, 3, 14); rim.position.set(-3.2, 2.6, -2.4); scene.add(rim);
-    const rim2 = new THREE.PointLight(0xe3262f, 2.4, 14); rim2.position.set(3.2, 1, -2.4); scene.add(rim2);
+    const rim = new THREE.PointLight(0x2ee6ff, 3, 14); rim.position.set(-3.2, 2.6, -2.4); scene.add(rim);
+    const rim2 = new THREE.PointLight(0x8b5cf6, 2.4, 14); rim2.position.set(3.2, 1, -2.4); scene.add(rim2);
 
     const lin = h => new THREE.Color(h).convertSRGBToLinear();
     const gold = new THREE.MeshPhysicalMaterial({ color: lin(0xf5c451), metalness: 1, roughness: .14, clearcoat: .8, clearcoatRoughness: .1, envMapIntensity: 2.2, side: THREE.DoubleSide });
     const goldSatin = new THREE.MeshPhysicalMaterial({ color: lin(0xd9a53a), metalness: 1, roughness: .32, envMapIntensity: 1.8 });
     const black = new THREE.MeshPhysicalMaterial({ color: 0x0a0a0a, metalness: .5, roughness: .18, clearcoat: 1, clearcoatRoughness: .05 });
-    const lime = new THREE.MeshStandardMaterial({ color: 0xc8f000, emissive: 0x9fbf00, emissiveIntensity: .9 });
+    const lime = new THREE.MeshStandardMaterial({ color: 0x2ee6ff, emissive: 0x9fbf00, emissiveIntensity: .9 });
 
     const trophy = new THREE.Group();
     const V = (x, y) => new THREE.Vector2(x, y);
@@ -305,7 +258,7 @@
     pg.fillStyle = grd; pg.fillRect(0, 0, 512, 128);
     pg.strokeStyle = '#7a5410'; pg.lineWidth = 6; pg.strokeRect(8, 8, 496, 112);
     pg.fillStyle = '#4a3208'; pg.textAlign = 'center'; pg.textBaseline = 'middle';
-    pg.font = '900 50px Arial, sans-serif'; pg.fillText('FAITH CUP 2026', 256, 56);
+    pg.font = '900 50px Arial, sans-serif'; pg.fillText(NOMBRE.toUpperCase(), 256, 56);
     pg.font = '700 22px Arial, sans-serif'; pg.fillText('CAMPEÓN', 256, 98);
     const ptex = new THREE.CanvasTexture(pc); ptex.encoding = THREE.sRGBEncoding; ptex.anisotropy = 4;
     const plate = new THREE.Mesh(new THREE.CylinderGeometry(.953, .953, .16, 48, 1, true, -.55, 1.1),
@@ -357,158 +310,11 @@
     };
   }
 
-  // ---- Árbol de Navidad 3D: luces en espiral que se encienden con los regalos
-  function treeScene() {
-    const canvas = $('#stage-tree');
-    const renderer = makeRenderer(canvas);
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    camera.position.set(0, 2.2, 8.8);
-    scene.environment = envTexture(renderer);
-    scene.add(new THREE.HemisphereLight(0x9fc7ff, 0x050d07, .35));
-    const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(3, 6, 5); scene.add(key);
-    const warm = new THREE.PointLight(0xffb347, 0, 8); warm.position.set(0, 2, 2.5); scene.add(warm);
-
-    const tree = new THREE.Group(); scene.add(tree);
-    const lin = h => new THREE.Color(h).convertSRGBToLinear();
-    const needle = new THREE.MeshStandardMaterial({ color: lin(0x1d6b3a), emissive: lin(0x02140a), roughness: .85, metalness: 0, flatShading: true, envMapIntensity: .25 });
-    // pisos del árbol (y base, radio, alto)
-    const tiers = [[.35, 1.75, 1.7], [1.15, 1.42, 1.5], [1.85, 1.08, 1.35], [2.5, .72, 1.15]];
-    tiers.forEach(([y, r, h]) => {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9, 1), needle);
-      cone.position.y = y + h / 2; tree.add(cone);
-      // nieve en el borde de cada piso
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(r * .93, .06, 6, 9), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 }));
-      rim.rotation.x = Math.PI / 2; rim.position.y = y + .04; tree.add(rim);
-    });
-    const coneR = y => {           // radio del árbol a una altura
-      for (let i = tiers.length - 1; i >= 0; i--) { const [b, r, h] = tiers[i]; if (y >= b && y <= b + h) return r * (1 - (y - b) / h); }
-      return 0;
-    };
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.2, .26, .5, 12), new THREE.MeshStandardMaterial({ color: lin(0x5a3720), roughness: .9 }));
-    trunk.position.y = .2; tree.add(trunk);
-
-    // Estrella
-    const sh = new THREE.Shape();
-    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? .13 : .32; i ? sh.lineTo(Math.cos(a) * rr, -Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, -Math.sin(a) * rr); }
-    const starMat = new THREE.MeshStandardMaterial({ color: 0x55533a, emissive: 0x000000, metalness: .8, roughness: .3 });
-    const star = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .08, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 2 }), starMat);
-    star.position.set(0, 3.82, -.04); tree.add(star);
-    const sprite = softSprite();
-    const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: sprite, color: 0xffd36b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    starGlow.scale.set(2.2, 2.2, 1); starGlow.position.set(0, 3.82, .1); tree.add(starGlow);
-
-    // Luces en espiral
-    const COLORS = [0xff3b47, 0xc8f000, 0xffd36b, 0xffffff, 0x4fd1ff];
-    const lights = [], N = 64;
-    const bulbGeo = new THREE.SphereGeometry(.055, 10, 10);
-    for (let i = 0; i < N; i++) {
-      const t = i / (N - 1), y = .45 + t * 3.15, a = t * Math.PI * 2 * 5.2, r = coneR(y) * .97 + .04;
-      const col = new THREE.Color(COLORS[i % COLORS.length]);
-      const bulb = new THREE.Mesh(bulbGeo, new THREE.MeshBasicMaterial({ color: 0x2a2f2a }));
-      bulb.position.set(Math.cos(a) * r, y, Math.sin(a) * r); tree.add(bulb);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: sprite, color: col, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-      halo.scale.set(.6, .6, 1); halo.position.copy(bulb.position); tree.add(halo);
-      lights.push({ bulb, halo, col, ph: Math.random() * 6 });
-    }
-    // Cable de la guirnalda
-    const pts = lights.map(l => l.bulb.position.clone());
-    const wire = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 300, .012, 4), new THREE.MeshBasicMaterial({ color: 0x0d150f }));
-    tree.add(wire);
-
-    // Adornos: bolas y balones
-    const orns = [[0xe3262f, .9, 75], [0xf2c14e, 1.6, 200], [0xe3262f, 2.3, 320], [0xf2c14e, 1.1, 260], [0xc8f000, 2.0, 140], [0xe3262f, 2.9, 30]];
-    orns.forEach(([c, y, deg]) => {
-      const a = deg * Math.PI / 180, r = coneR(y) * .9 + .1;
-      const m = new THREE.Mesh(new THREE.SphereGeometry(.12, 24, 24), new THREE.MeshPhysicalMaterial({ color: c, metalness: .8, roughness: .15, clearcoat: 1 }));
-      m.position.set(Math.cos(a) * r, y, Math.sin(a) * r); tree.add(m);
-    });
-    [[1.4, 110], [2.6, 250], [.8, 300]].forEach(([y, deg]) => {
-      const a = deg * Math.PI / 180, r = coneR(y) * .9 + .12;
-      const b = soccerBall(.13, 0xf4f6f1, 0x111111); b.position.set(Math.cos(a) * r, y, Math.sin(a) * r); tree.add(b);
-    });
-
-    // Regalos bajo el árbol (aparecen con las metas)
-    const gifts = [];
-    const giftDefs = [[-1.3, .9, 0xe3262f, 0xf2c14e, .42], [1.25, .7, 0xc8f000, 0xe3262f, .36], [-.5, 1.45, 0xf2c14e, 0xe3262f, .3], [.55, 1.35, 0xffffff, 0xe3262f, .34],
-      [-1.75, -.1, 0x2f7d46, 0xf2c14e, .3], [1.8, .1, 0xe3262f, 0xffffff, .32], [0, 1.85, 0xc8f000, 0xf2c14e, .26], [-.95, 1.6, 0xe3262f, 0xc8f000, .24], [1.05, 1.55, 0xf2c14e, 0x2f7d46, .26]];
-    giftDefs.forEach(([x, z, c, rb, s]) => {
-      const g = new THREE.Group();
-      g.add(new THREE.Mesh(new THREE.BoxGeometry(s, s * .85, s), new THREE.MeshStandardMaterial({ color: c, roughness: .45, metalness: .1 })));
-      const rm = new THREE.MeshStandardMaterial({ color: rb, metalness: .6, roughness: .3 });
-      const r1 = new THREE.Mesh(new THREE.BoxGeometry(s * 1.02, s * .87, s * .18), rm); g.add(r1);
-      const r2 = new THREE.Mesh(new THREE.BoxGeometry(s * .18, s * .87, s * 1.02), rm); g.add(r2);
-      const bow = new THREE.Mesh(new THREE.TorusGeometry(s * .14, s * .05, 8, 16), rm); bow.position.y = s * .48; g.add(bow);
-      g.position.set(x, s * .42, z); g.rotation.y = Math.random(); g.scale.setScalar(.001); tree.add(g); gifts.push(g);
-    });
-
-    // Suelo con nieve y brillo
-    const N2 = 120, sp = new Float32Array(N2 * 3);
-    for (let i = 0; i < N2; i++) { sp[i * 3] = (Math.random() - .5) * 8; sp[i * 3 + 1] = Math.random() * 6; sp[i * 3 + 2] = (Math.random() - .5) * 6; }
-    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-    const flakes = new THREE.Points(sg, new THREE.PointsMaterial({ size: .07, map: sprite, color: 0xffffff, transparent: true, opacity: .8, depthWrite: false }));
-    scene.add(flakes);
-
-    // Girar con el dedo
-    let drag = null, spin = 0, vel = 0;
-    canvas.style.touchAction = 'pan-y';
-    canvas.addEventListener('pointerdown', e => { drag = e.clientX; vel = 0; });
-    addEventListener('pointermove', e => { if (drag == null) return; const d = (e.clientX - drag) / 120; spin += d; vel = d; drag = e.clientX; });
-    addEventListener('pointerup', () => { drag = null; });
-
-    const state = { lit: 0, star: 0, gifts: 0 };
-    let on = false, t0 = performance.now();
-    function frame(now) {
-      if (!on) return;
-      fit(renderer, camera, canvas);
-      const t = (now - t0) / 1000;
-      if (drag == null) { vel *= .94; spin += vel + (calm ? .001 : .003); }
-      tree.rotation.y = spin;
-      const litN = Math.round(state.lit * N);
-      lights.forEach((l, i) => {
-        const on = i < litN, tw = .75 + Math.sin(t * 3 + l.ph) * .25;
-        l.bulb.material.color.set(on ? l.col : 0x2a2f2a);
-        l.halo.material.opacity = on ? tw : 0;
-      });
-      starMat.emissive.setRGB(state.star * 1, state.star * .75, state.star * .25);
-      starMat.color.setRGB(.33 + state.star * .6, .33 + state.star * .45, .23);
-      starGlow.material.opacity = state.star * (.8 + Math.sin(t * 2) * .2);
-      star.rotation.y = Math.sin(t) * .4;
-      warm.intensity = state.lit * 1.6;
-      const gN = state.gifts * gifts.length;
-      gifts.forEach((g, i) => { const k = Math.max(0, Math.min(1, gN - i)); g.scale.setScalar(Math.max(.001, k)); });
-      const pos = sg.attributes.position;
-      for (let i = 0; i < N2; i++) { let y = pos.getY(i) - .006; if (y < 0) y = 6; pos.setY(i, y); }
-      pos.needsUpdate = true;
-      camera.position.x += (pointer.x * .6 - camera.position.x) * .05;
-      camera.lookAt(0, 1.95, 0);
-      renderer.render(scene, camera);
-      requestAnimationFrame(frame);
-    }
-    return {
-      state, get running() { return on; },
-      start() { if (!on) { on = true; requestAnimationFrame(frame); } },
-      stop() { on = false; },
-      // p = progreso 0..1 hacia la meta final; starAt = progreso de la primera meta
-      set(p, starAt, opts = {}) {
-        const target = { lit: p, star: p >= starAt ? 1 : 0, gifts: p };
-        if (!hasGsap) { Object.assign(state, target); return; }
-        if (opts.test) {
-          // prueba de luces: se prende todo y vuelve al valor real
-          gsap.timeline()
-            .to(state, { lit: 1, gifts: 1, duration: 2.2, ease: 'power1.inOut' })
-            .to(state, { star: 1, duration: .5 }, '-=.4')
-            .to(state, { ...target, duration: 1.4, ease: 'power2.inOut', delay: 3 });
-        } else gsap.to(state, { ...target, duration: 1.6, ease: 'power2.out' });
-      }
-    };
-  }
-
   /* =========================================================
      NAVEGACIÓN ENTRE VISTAS (tipo app)
      ========================================================= */
-  const ORDER = ['inicio', 'categorias', 'premios', 'agenda', 'navidad', 'redes'];
-  const LABEL = { inicio: 'Inicio', categorias: 'Categorías', premios: 'Premios', agenda: 'Agenda', navidad: 'Misión', redes: 'Síguenos' };
+  const ORDER = ['inicio', 'categorias', 'premios', 'agenda', 'incluye', 'redes'];
+  const LABEL = { inicio: 'Inicio', categorias: 'Categorías', premios: 'Premios', agenda: 'Agenda', incluye: 'Incluye', redes: 'Síguenos' };
   let current = 'inicio', busy = false;
   const scenes = {};
 
@@ -521,11 +327,10 @@
   }
   function updateChrome(name) {
     $('.top').classList.toggle('show-title', name !== 'inicio');
-    $('#top-title').textContent = name === 'inicio' ? 'Faith Cup Navideña' : LABEL[name];
+    $('#top-title').textContent = name === 'inicio' ? C.nombre : LABEL[name];
     // escenas 3D solo cuando se ven
     scenes.home && (name === 'inicio' ? scenes.home.start() : scenes.home.stop());
     scenes.trophy && (name === 'premios' ? scenes.trophy.start() : scenes.trophy.stop());
-    scenes.tree && (name === 'navidad' ? scenes.tree.start() : scenes.tree.stop());
   }
   function go(name, opts = {}) {
     if (!ORDER.includes(name) || name === current || busy) return;
@@ -552,9 +357,8 @@
   function enterAnim(name) {
     if (!hasGsap) return;
     const v = $(`#v-${name}`);
-    const items = $$('.view__head > *, .days, .agenda > *, .pills, .result, .result__note, .format, .gifts, .candy, .goals, .minicards, .xmas__tree, .hint, .dots', v);
+    const items = $$('.view__head > *, .days, .agenda > *, .pills, .result, .result__note, .format, .inc__card, .inc__cta, .hint, .dots', v);
     gsap.fromTo(items, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power3.out', stagger: .05, delay: .25 });
-    if (name === 'navidad') { lightTree(); missionIntro(false); }
     if (name === 'categorias') coverflowUpdate();
     if (name === 'redes' && hasGsap) gsap.fromTo('.red', { y: 50, rotationX: -35, opacity: 0 }, { y: 0, rotationX: 0, opacity: 1, duration: .8, stagger: .1, ease: 'expo.out', delay: .3, clearProps: 'transform' });
   }
@@ -610,35 +414,30 @@
   const SHEETS = {
     inscripcion() {
       const t = {
-        antes: 'Las inscripciones abren el <b>lunes 23 de noviembre</b>. Separa ya el cupo de tu iglesia.',
-        abiertas: '¡Abiertas hasta el <b>6 de diciembre</b>!',
-        cerradas: 'Las inscripciones cerraron. Puedes venir a ver los partidos y donar regalos.',
+        antes: `Las inscripciones abren el <b>${esc(C.textoFechas.abre)}</b>. Separa ya el cupo de tu equipo.`,
+        abiertas: `¡Abiertas hasta el <b>${esc(C.textoFechas.cierra)}</b>!`,
+        cerradas: 'Las inscripciones cerraron. Ven a ver los partidos.',
         enJuego: 'El torneo está en juego. Las inscripciones ya cerraron.',
-        terminado: 'Esta edición terminó. ¡Gracias por jugar por una Navidad!'
+        terminado: 'Esta edición terminó. ¡Gracias por jugar!'
       }[fase()];
-      return `<h3 id="sheet-title">Inscribe tu iglesia</h3><p class="sub">${t}</p>
+      return `<h3 id="sheet-title">Inscribe tu equipo</h3><p class="sub">${t}</p>
         <ul class="list">
-          <li data-i="⚽">Elige la categoría y arma tu plantilla.</li>
-          <li data-i="🪪">Documento de cada jugador: la edad va por año de nacimiento.</li>
-          <li data-i="🎁">Trae mínimo <b>5 regalos</b> para niños.</li>
+          <li data-i="⚽">Arma tu plantilla: 5 en cancha, hasta 12 jugadores.</li>
+          <li data-i="🪪">Documento de cada jugador: 15 años o más.</li>
+          <li data-i="📲">Tu equipo recibe su <b>Camerino</b> y el <b>resumen de cada partido</b>.</li>
           <li data-i="💳">Paga la inscripción para asegurar el cupo.</li>
         </ul>
-        <a class="btn btn--wa js-wa" href="#" data-msg="Hola, quiero inscribir a mi iglesia en la Faith Cup Navideña 2026.">Separar cupo por WhatsApp</a>`;
+        <a class="btn btn--wa js-wa" href="#" data-msg="Hola, quiero inscribir a mi equipo en ${esc(NOMBRE)}.">Separar cupo por WhatsApp</a>`;
     },
-    causa() {
-      return `<h3 id="sheet-title">Misión <em>Navidad</em></h3>
-        <p class="sub">Lo que hace distinta a la Faith Cup: cada equipo juega por un niño. Todo lo donado va a niños a través de una fundación aliada.</p>
-        <ul class="list">
-          <li data-i="🎁">Cada equipo trae mínimo 5 regalos: juguete nuevo o ropa en buen estado.</li>
-          <li data-i="📍">Punto de donación abierto al público en todos los partidos.</li>
-          <li data-i="📸">Después del torneo publicamos la entrega con fotos y video.</li>
-        </ul>
-        <button class="btn btn--lime btn--block" type="button" data-go="navidad" data-close>Ver el árbol de regalos</button>`;
+    incluye() {
+      return `<h3 id="sheet-title">Tu inscripción <em>incluye</em></h3><p class="sub">Toda la inscripción va a premios. Esto viene con tu equipo:</p>
+        <ul class="list">${C.incluye.map(x => `<li data-i="${x.icono}"><b>${esc(x.titulo)}</b> · ${esc(x.texto)}</li>`).join('')}</ul>
+        <button class="btn btn--lime btn--block" type="button" data-reg="">Inscribir mi equipo</button>`;
     },
     categoria(id) {
       const c = C.categorias.find(x => x.id === id);
       const st = estadoCat(c);
-      const premio = c.premio.tipo === 'dinero' ? 'Hasta ' + money(c.premio.escalas[0].campeon) + ' + trofeo y medallas' : 'Trofeo + medallas';
+      const premio = c.premio.tipo === 'dinero' ? 'Hasta ' + money(c.premio.escalas[0].campeon) + ' + medallas' : 'Trofeo + medallas';
       return `<span class="badge badge--${st.cls}">${st.txt}</span>
         <h3 id="sheet-title">${esc(c.nombre)}</h3><p class="sub">${esc(c.deporte)} · ${esc(c.edad)} · nacidos ${esc(c.nacimiento)}</p>
         <div class="kv">
@@ -649,55 +448,23 @@
           <div class="wide"><small>Cuándo juega</small><b>${esc(c.cuando)}</b></div>
           <div class="wide"><small>Equipo</small><b>${esc(c.jugadores)}</b></div>
           <div class="wide"><small>Partidos</small><b>${esc(c.partido)}</b></div>
+          ${c.arbitraje ? `<div class="wide"><small>Arbitraje</small><b>Aparte · unos ${money(c.arbitraje)} por equipo por partido</b></div>` : ''}
           <div class="wide"><small>Para abrir</small><b>Mínimo ${c.minEquipos} equipos · máximo ${c.maxEquipos}</b></div>
         </div>
         <button class="btn btn--glass btn--block" type="button" data-go="premios" data-close data-cat="${c.id}" style="margin-bottom:8px">Ver premios</button>
         <button class="btn btn--lime btn--block" type="button" data-reg="${c.id}">Inscribir equipo en ${esc(c.nombre)}</button>`;
     },
     formato() {
-      const { cat, n } = prizeState;
-      const abre = n >= cat.minEquipos;
-      let body;
-      if (!abre) body = `<div class="grp"><p>No abre</p>Faltan ${cat.minEquipos - n} equipo(s). Si al 6 de diciembre no se llega al mínimo, se devuelve la inscripción.</div>`;
-      else if (n === 8) {
-        const g = (L) => `<div class="grp"><p>Grupo ${L}</p><div>${[1, 2, 3, 4].map(i => `<span class="tm ${i < 3 ? 'q' : ''}">${L}${i}</span>`).join('')}</div></div>`;
-        body = `${g('A')}${g('B')}<p class="arrow">↓ pasan los 2 primeros ↓</p><div class="ko"><span>1A vs 2B</span><span>1B vs 2A</span></div><div class="ko"><span>3er puesto</span><span class="f">🏆 Final</span></div>`;
-      } else {
-        body = `<div class="grp"><p>Un solo grupo · ${n} equipos</p><div>${Array.from({ length: n }, (_, i) => `<span class="tm ${i < 4 ? 'q' : ''}">${i + 1}</span>`).join('')}</div></div><p class="arrow">↓ según la tabla ↓</p><div class="ko"><span>3ro vs 4to</span><span class="f">🏆 1ro vs 2do</span></div>`;
-      }
-      return `<h3 id="sheet-title">Formato</h3><p class="sub">${esc(cat.nombre)} con ${n} equipos</p><div class="fmt">${body}</div>
+      const cat = prizeState.cat;
+      const pasos = cat.formato || ['Fase de grupos', 'Semifinales', 'Final'];
+      return `<h3 id="sheet-title">Formato</h3><p class="sub">${esc(cat.nombre)} · ${cat.minEquipos} a ${cat.maxEquipos} equipos. Los grupos salen cuando cierren las inscripciones.</p>
+        <div class="fmt">${pasos.map((x, i) => `${i ? '<p class="arrow">↓</p>' : ''}<div class="ko"><span class="${i === pasos.length - 1 ? 'f' : ''}">${i === pasos.length - 1 ? '🏆 ' : ''}${esc(x)}</span></div>`).join('')}</div>
         <div class="acc"><details><summary>Desempates y penales</summary><div class="body"><ul>
         <li>Ganado 3, empate 1, perdido 0.</li><li>Desempate: diferencia de gol, goles a favor, resultado entre ellos.</li>
         <li>Empate en eliminatoria: 3 penales por equipo; si sigue, muerte súbita.</li></ul></div></details></div>`;
     },
-    donar() {
-      return `<h3 id="sheet-title">Cómo donar</h3><p class="sub">Todo va a niños a través de una fundación aliada.</p>
-        <ul class="list">
-          <li data-i="🎁"><b>5 regalos por equipo</b>, al inscribirse o antes del primer partido.</li>
-          <li data-i="🧸">Juguete nuevo o ropa en buen estado.</li>
-          <li data-i="📍">Punto de donación abierto al público en todos los partidos.</li>
-          <li data-i="📱">En la caja hay un <b>código QR</b>: lo escaneas, registras tu regalo y entras solo al <b>sorteo del Gol Navideño</b>. Cada regalo es una oportunidad.</li>
-          <li data-i="❤️">Premio <b>Corazón Navideño</b> al equipo que más done.</li>
-        </ul>
-        <a class="btn btn--wa js-wa" href="#" data-msg="Hola, quiero donar regalos para la Faith Cup Navideña 2026.">Quiero donar</a>`;
-    },
-    ranking() {
-      const r = C.donaciones.ranking.slice().sort((a, b) => b.regalos - a.regalos).slice(0, 8);
-      const rows = r.length ? r.map((x, i) => `<li data-i="${i === 0 ? '❤️' : i + 1}"><b>${esc(x.equipo)}</b> · ${x.regalos} regalos</li>`).join('')
-        : '<li data-i="⏳">Arranca cuando se inscriban los primeros equipos.</li>';
-      return `<h3 id="sheet-title">Corazón Navideño</h3><p class="sub">El equipo que más done gana el premio Corazón Navideño.</p><ul class="list">${rows}</ul>`;
-    },
-    dinamicas() {
-      return `<h3 id="sheet-title">Dinámicas <em>navideñas</em></h3><p class="sub">No es solo fútbol. Es Navidad.</p>
-        <ul class="list">
-          <li data-i="🎅">Papá Noel en las finales y en la premiación.</li>
-          <li data-i="🎶">Villancico de las barras antes de la final Libre.</li>
-          <li data-i="🎟️">Sorteo del Gol Navideño.</li>
-          <li data-i="📸">Foto final con todas las donaciones.</li>
-        </ul>`;
-    },
     redes() {
-      return `<h3 id="sheet-title">Síguenos</h3><p class="sub">Ahí publicamos los grupos, los resultados de cada día, los goles y la entrega de regalos.</p>
+      return `<h3 id="sheet-title">Síguenos</h3><p class="sub">Ahí publicamos los grupos, los resultados, el resumen de cada partido y la carta del jugador de la fecha.</p>
         <div class="socials">${C.redes.map(r => `<a class="social social--${r.id}" href="${esc(r.url)}" target="_blank" rel="noopener">
           <span class="social__ico">${SOCIAL[r.id]}</span><span class="social__txt"><b>${esc(r.nombre)}</b><small>${esc(r.usuario)} · ${esc(r.texto)}</small></span><span class="social__go">Seguir</span></a>`).join('')}</div>`;
     },
@@ -705,7 +472,7 @@
       const total = C.categorias.reduce((n, c) => n + c.inscritos, 0);
       return `<h3 id="sheet-title">Inscritos</h3><p class="sub">${total ? `${total} ${total === 1 ? 'equipo ya está' : 'equipos ya están'} dentro. Se actualiza en vivo.` : 'Todavía no hay equipos. ¡Sé el primero!'}</p>
         ${C.categorias.map(c => `<div class="cupo-cat"><p class="cupo-cat__t"><b>${esc(c.nombre)}</b><span>${c.inscritos}/${c.maxEquipos}</span></p>${cuposBlock(c, true)}</div>`).join('')}
-        <button class="btn btn--lime btn--block" type="button" data-reg="">Inscribir mi iglesia</button>`;
+        <button class="btn btn--lime btn--block" type="button" data-reg="">Inscribir mi equipo</button>`;
     },
     mas() {
       return `<h3 id="sheet-title">Más</h3><p class="sub">Todo lo demás del torneo.</p>
@@ -713,9 +480,9 @@
           <button type="button" data-sheet="redes"><span>📲</span>Síguenos<small>Instagram, TikTok, YouTube</small></button>
           <button type="button" data-sheet="reglamento"><span>📋</span>Reglamento<small>Las reglas claras</small></button>
           <button type="button" data-sheet="faq"><span>❓</span>Preguntas<small>Lo que siempre preguntan</small></button>
-          <button type="button" data-sheet="causa"><span>🎁</span>Misión Navidad<small>Regalos para niños</small></button>
+          <button type="button" data-sheet="incluye"><span>📲</span>Qué incluye<small>Camerino, resumen y más</small></button>
           <button type="button" data-sheet="patrocinar"><span>🤝</span>Patrocinar<small>Tu marca en la valla</small></button>
-          ${C.linkEnVivo ? `<a href="${esc(C.linkEnVivo)}" target="_blank" rel="noopener"><span>📺</span>En vivo<small>Grupos y resultados</small></a>` : `<button type="button" disabled style="opacity:.55"><span>📺</span>En vivo<small>Se activa el 9 de dic</small></button>`}
+          ${C.linkEnVivo ? `<a href="${esc(C.linkEnVivo)}" target="_blank" rel="noopener"><span>📺</span>En vivo<small>Grupos y resultados</small></a>` : `<button type="button" disabled style="opacity:.55"><span>📺</span>En vivo<small>Se activa en febrero</small></button>`}
           <button type="button" data-sheet="whatsapp"><span>💬</span>WhatsApp<small>Escríbenos</small></button>
         </div>`;
     },
@@ -728,15 +495,15 @@
         <div class="acc">${C.faq.map(f => `<details><summary>${esc(f.p)}</summary><div class="body">${esc(f.r)}</div></details>`).join('')}</div>`;
     },
     patrocinar() {
-      return `<h3 id="sheet-title">Patrocina</h3><p class="sub">Tu marca en las vallas de la cancha, en los videos y en el sorteo del Gol Navideño.</p>
-        <a class="btn btn--wa js-wa" href="#" data-msg="Hola, quiero patrocinar la Faith Cup Navideña 2026.">Quiero patrocinar</a>`;
+      return `<h3 id="sheet-title">Patrocina</h3><p class="sub">Tu marca en las vallas de la cancha, en el resumen de cada partido y en la carta del jugador de la fecha.</p>
+        <a class="btn btn--wa js-wa" href="#" data-msg="Hola, quiero patrocinar ${esc(NOMBRE)}.">Quiero patrocinar</a>`;
     },
     whatsapp() {
-      const q = ['¿Cómo inscribo a mi iglesia?', '¿Cuáles son los medios de pago?', '¿Qué documentos necesitan los jugadores?', '¿Quedan cupos en mi categoría?', 'Quiero donar regalos sin jugar', 'Quiero patrocinar el torneo'];
+      const q = ['¿Cómo inscribo a mi equipo?', '¿Cuáles son los medios de pago?', '¿Qué es el Camerino?', '¿Quedan cupos?', '¿Cuánto vale el arbitraje?', 'Quiero patrocinar el torneo'];
       return `<h3 id="sheet-title">Hablemos</h3>
-        <div class="bubble">¡Hola! 🎄 Elige una pregunta y te llevamos al chat con el mensaje listo.</div>
-        <div class="chips">${q.map(x => `<a target="_blank" rel="noopener" href="${waLink('Hola, sobre la Faith Cup Navideña 2026: ' + x)}">${esc(x)}</a>`).join('')}</div>
-        <a class="btn btn--wa js-wa" href="#" data-msg="Hola, quiero más información sobre la Faith Cup Navideña 2026.">Abrir WhatsApp · +57 322 246 2392</a>`;
+        <div class="bubble">¡Hola! ⚽ Elige una pregunta y te llevamos al chat con el mensaje listo.</div>
+        <div class="chips">${q.map(x => `<a target="_blank" rel="noopener" href="${waLink('Hola, sobre ' + NOMBRE + ': ' + x)}">${esc(x)}</a>`).join('')}</div>
+        <a class="btn btn--wa js-wa" href="#" data-msg="Hola, quiero más información sobre ${esc(NOMBRE)}.">Abrir WhatsApp · +57 322 246 2392</a>`;
     }
   };
   function sheets() {
@@ -764,7 +531,7 @@
     const label = $('#cd-label'), u = { d: $('[data-u="d"]'), h: $('[data-u="h"]'), m: $('[data-u="m"]'), s: $('[data-u="s"]') };
     function target() {
       return ({ antes: [F.abre, 'Abren inscripciones en'], abiertas: [F.cierra, 'Cierran inscripciones en'], cerradas: [F.inicio, 'Arranca el torneo en'],
-        enJuego: [null, '¡El torneo está en juego!'], terminado: [null, '¡Gracias por jugar por una Navidad!'] })[fase()];
+        enJuego: [null, '¡El torneo está en juego!'], terminado: [null, '¡Gracias por jugar!'] })[fase()];
     }
     let first = true;
     function set(el, v) {
@@ -794,7 +561,7 @@
     const f = fase();
     if (c.inscritos >= c.maxEquipos) return { cls: 'full', txt: 'Llena' };
     if (f === 'antes') return C.inscripcion && C.inscripcion.preinscripcion
-      ? { cls: 'open', txt: 'Abierta' } : { cls: 'soon', txt: 'Abre 23 nov' };
+      ? { cls: 'open', txt: 'Abierta' } : { cls: 'soon', txt: 'Abre pronto' };
     if (f === 'abiertas') return { cls: 'open', txt: 'Abierta' };
     if (c.inscritos < c.minEquipos) return { cls: 'closed', txt: 'No abre' };
     return { cls: 'closed', txt: 'Cerrada' };
@@ -935,8 +702,9 @@
       camp.textContent = 'Trofeo'; camp.dataset.v = 0; sub.textContent = 'Medallas'; sub.dataset.v = 0;
     } else { countTo(camp, p.campeon); countTo(sub, p.sub); }
     $('#pz-camp-x').hidden = $('#pz-sub-x').hidden = !!p.especie;
-    $('#pz-note').textContent = p.especie ? 'Premio en especie' : 'Con el cupo completo (' + n + ' equipos)';
-    $('#pz-format-txt').textContent = n === 8 ? '2 grupos de 4 → semis → final' : 'Un solo grupo de ' + n + ' → final';
+    const esc2 = cat.premio.escalas || [];
+    $('#pz-note').textContent = p.especie ? 'Premio en especie' : esc2.map(e => `Con ${e.min}${e === esc2[0] ? ' o más' : ''} equipos: ${money(e.campeon)} y ${money(e.sub)}`).join(' · ') + (cat.premio.tercero ? ' · 3er puesto: ' + cat.premio.tercero.toLowerCase() : '');
+    $('#pz-format-txt').textContent = (cat.formato || ['Grupos', 'Semis', 'Final']).map(x => x.split(' ')[0] === 'Fase' ? 'Grupos' : x.split(' ')[0]).join(' → ');
     scenes.trophy && scenes.trophy.set(1, 0);
     if (animate && hasGsap) gsap.fromTo('#pz-result', { scale: .96 }, { scale: 1, duration: .5, ease: 'back.out(3)' });
   }
@@ -946,7 +714,7 @@
      ========================================================= */
   function agenda() {
     const days = $('#days'), box = $('#agenda');
-    const short = { semana: ['Mié–Vie', '9 · 10 · 11 dic'], sabado: ['Sábado', '12 dic'], domingo: ['Domingo', '13 dic · Final'] };
+    const short = { grupos: ['Grupos', 'Febrero'], semis: ['Semis', 'Por confirmar'], final: ['Final', 'Con VAR'] };
     days.innerHTML = C.calendario.map((d, i) => `<button class="day" type="button" role="tab" aria-selected="${i === 0}" data-i="${i}"><b>${short[d.id] ? short[d.id][0] : esc(d.etiqueta)}</b><small>${short[d.id] ? short[d.id][1] : ''}</small></button>`).join('');
     function show(i, animate) {
       const d = C.calendario[i];
@@ -967,58 +735,29 @@
     });
     // por defecto, el día del torneo que toca (o el primero)
     const now = new Date(), day = now.getDate(), month = now.getMonth();
-    show(month === 11 && day === 12 ? 1 : month === 11 && day === 13 ? 2 : 0, false);
+    show(0, false);
   }
 
   /* =========================================================
-     NAVIDAD: árbol con luces
+     INCLUYE: lo que trae la inscripción
      ========================================================= */
-  // Explicación de la Misión Navidad: sale sola la primera vez que se entra (por visita) y con "¿Por qué?"
-  function missionIntro(force) {
-    const el = $('#mi');
-    if (!force) { let seen = false; try { seen = sessionStorage.getItem('fc-mi') === '1'; } catch (e) {} if (seen) return; }
-    try { sessionStorage.setItem('fc-mi', '1'); } catch (e) {}
-    $('#mi-goal').textContent = META() + ' regalos';
-    setTimeout(() => {
-      el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false');
-      if (hasGsap) {
-        gsap.fromTo('.mi__card', { y: 80, rotationX: 25, opacity: 0, scale: .92 }, { y: 0, rotationX: 0, opacity: 1, scale: 1, duration: .8, ease: 'expo.out' });
-        gsap.fromTo('.mi__steps li', { x: -20, opacity: 0 }, { x: 0, opacity: 1, stagger: .12, delay: .35, duration: .5, ease: 'power3.out' });
-      }
-      $('#mi-ok').focus();
-    }, force ? 0 : 700);
+  function incluye() {
+    const el = $('#incluye'); if (!el) return;
+    el.innerHTML = C.incluye.map(x => `<div class="inc__card ${x.destacado ? 'inc__card--big' : ''}">
+      <span class="inc__ico" aria-hidden="true">${x.icono}</span>
+      <div><b>${esc(x.titulo)}</b><small>${esc(x.texto)}</small></div>
+      ${x.destacado ? '<span class="inc__tag">Nuevo</span>' : ''}
+    </div>`).join('');
   }
-  function missionClose() {
-    const el = $('#mi');
-    const done = () => { el.classList.remove('is-open'); el.setAttribute('aria-hidden', 'true'); lightTree(); };
-    if (hasGsap) gsap.to('.mi__card', { y: 60, opacity: 0, duration: .35, ease: 'power2.in', onComplete: done }); else done();
-  }
-  function missionBind() {
-    $('#mi-ok').addEventListener('click', missionClose);
-    $('#mi').addEventListener('click', e => { if (e.target.id === 'mi') missionClose(); });
-    document.addEventListener('click', e => { if (e.target.closest('[data-mission]')) missionIntro(true); });
-    addEventListener('keydown', e => { if (e.key === 'Escape' && $('#mi').classList.contains('is-open')) missionClose(); });
-  }
-  let treeTested = false;
-  const META = () => C.donaciones.metas[C.donaciones.metas.length - 1].cantidad;
-  function navidad() {
-    const D = C.donaciones, top = META();
-    $('#goals').innerHTML = D.metas.map(m => `<div class="goal" data-n="${m.cantidad}"><b>${m.cantidad}</b><small>${esc(m.titulo)}</small></div>`).join('');
-    $('#candy').style.width = Math.min(100, D.regalos / top * 100) + '%';
-    $$('#goals .goal').forEach(g => g.classList.toggle('done', D.regalos >= Number(g.dataset.n)));
-    // tarjeta de Misión Navidad en el inicio
-    $('#mission-num').textContent = D.regalos;
-    $('#mission-goal').textContent = '/ ' + top;
-    setTimeout(() => { $('#mission-fill').style.width = Math.max(3, D.regalos / top * 100) + '%'; }, 1800);
-  }
-  function lightTree() {
-    const D = C.donaciones, v = D.regalos, top = META(), num = $('#gift-num');
-    const p = Math.min(1, v / top), starAt = D.metas[0].cantidad / top;
-    // Prueba de luces cada vez que se entra: se ve cómo quedará el árbol lleno
-    if (scenes.tree) { scenes.tree.set(p, starAt, { test: p < 1 }); treeTested = true; }
-    if (!hasGsap) { num.textContent = v; return; }
-    const o = { v: 0 };
-    gsap.to(o, { v, duration: 1.8, ease: 'power2.out', onUpdate: () => { num.textContent = Math.round(o.v); } });
+  // Nombre del torneo (sale de config.js)
+  function nombre() {
+    document.title = NOMBRE + ' · Arena Sports';
+    const [a, b] = C.nombreCorto || [C.nombre, ''];
+    $('#home-t1') && ($('#home-t1').textContent = a);
+    $('#home-t2') && ($('#home-t2').textContent = b);
+    $('#home-chip') && ($('#home-chip').textContent = C.edicion + ' · ' + C.subtitulo);
+    $('#home-fechas') && ($('#home-fechas').textContent = C.fechasCorto);
+    $$('[data-nombre]').forEach(e => { e.textContent = C.nombre; });
   }
 
   /* =========================================================
@@ -1031,11 +770,9 @@
     // Seguro: si el celular va lento, la intro nunca tapa la página más de 4 s
     setTimeout(() => { if (document.body.contains(el)) { tl.progress(1); } }, 4000);
     tl.from('.intro__logo', { scale: .6, opacity: 0, duration: .6, ease: 'back.out(2)' })
-      .from('.intro__logo .hat', { y: -80, rotate: -50, opacity: 0, duration: .8, ease: 'bounce.out' }, '-=.3')
       .to('.intro__bar span', { width: '100%', duration: .7, ease: 'power2.inOut' }, '-=.5')
       .to(el, { opacity: 0, scale: 1.08, duration: .5, ease: 'power2.in', onComplete: () => el.remove() })
       .from('.home__logo', { y: 60, scale: .7, opacity: 0, duration: 1, ease: 'expo.out' }, '-=.15')
-      .from('.home__logo .hat', { y: -140, rotate: -60, opacity: 0, duration: 1.1, ease: 'bounce.out' }, '-=.75')
       .from('.chip-live', { y: 14, opacity: 0, duration: .5 }, '-=.8')
       .from('.home__title .t1', { y: 80, rotationX: -80, opacity: 0, duration: 1, ease: 'expo.out', transformOrigin: '50% 100%' }, '-=.6')
       .from('.home__title .t2', { y: 30, opacity: 0, scale: .9, duration: .9, ease: 'expo.out' }, '-=.7')
@@ -1053,20 +790,16 @@
   document.addEventListener('DOMContentLoaded', () => {
     // En equipos lentos, las animaciones siguen el tiempo real en vez de congelarse
     if (hasGsap) gsap.ticker.lagSmoothing(1200, 33);
-    categories(); prizes(); agenda(); navidad();
-    sheets(); countdown(); snow();
+    nombre(); categories(); prizes(); agenda(); incluye();
+    sheets(); countdown();
     if (has3D) {
-      try { scenes.home = homeScene(); scenes.trophy = trophyScene(); scenes.tree = treeScene(); renderPrize(false); }
+      try { scenes.home = homeScene(); scenes.trophy = trophyScene(); renderPrize(false); }
       catch (err) { console.warn('3D no disponible:', err); }
     }
-    missionBind();
     window.FCApp = {
       closeSheet,
       // la inscripción avisa cuando cambian los cupos
-      refreshDonaciones() {
-        navidad();
-        if (current === 'navidad') lightTree();
-      },
+      refreshDonaciones() {},
       refreshCupos() {
         const cf = $('#coverflow'), x = cf.scrollLeft;
         categories(true); cf.scrollLeft = x; coverflowUpdate(); renderLive();

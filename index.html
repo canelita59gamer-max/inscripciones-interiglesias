@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Faith Cup Navideña 2026 · Arena Sports</title>
-<meta name="description" content="Faith Cup Navideña 2026: torneo interiglesias de fútbol 5 y vóley mixto, del 9 al 13 de diciembre en River Side Campus. Juega por una Navidad.">
+<title>Arena Cup 2027 · Arena Sports</title>
+<meta name="description" content="Torneo de micro libre 5 vs 5 de Arena Sports en Riverside, febrero 2027. Premio de hasta $1.200.000.">
 <meta name="theme-color" content="#050707">
-<meta property="og:title" content="Faith Cup Navideña 2026">
-<meta property="og:description" content="Fútbol 5 y vóley mixto · 9 al 13 de diciembre · Juega por una Navidad.">
-<meta property="og:image" content="assets/faith-cup-logo.jpg">
-<link rel="icon" href="assets/faith-cup-logo.jpg">
+<meta property="og:title" content="Arena Cup 2027 · Micro libre">
+<meta property="og:description" content="Micro 5 vs 5 · Riverside · febrero 2027 · Premio de hasta $1.200.000.">
+<meta property="og:image" content="assets/logo-arena.png">
+<link rel="icon" href="assets/logo-arena.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
@@ -21,13 +21,11 @@
 
 <!-- Fondo -->
 <div class="aurora" aria-hidden="true"></div>
-<canvas id="snow" aria-hidden="true"></canvas>
 
 <!-- Intro -->
 <div class="intro" id="intro" aria-hidden="true">
   <div class="intro__logo logo-hat">
     <img src="assets/logo-arena.png" alt="" width="608" height="427">
-    <svg class="hat" viewBox="0 0 120 90"><use href="#santa-hat"/></svg>
   </div>
   <div class="intro__bar"><span></span></div>
 </div>
@@ -37,10 +35,9 @@
   <button class="top__brand" type="button" data-go="inicio" aria-label="Inicio">
     <span class="logo-hat logo-hat--xs">
       <img src="assets/logo-arena.png" alt="Arena Sports" width="608" height="427">
-      <svg class="hat" viewBox="0 0 120 90" aria-hidden="true"><use href="#santa-hat"/></svg>
     </span>
   </button>
-  <p class="top__title" id="top-title">Faith Cup Navideña</p>
+  <p class="top__title" id="top-title" data-nombre>Arena Cup</p>
   <div class="top__actions">
     <button class="top__wa" type="button" data-sheet="whatsapp" aria-label="Escríbenos por WhatsApp">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm5.8 15.7c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 2.1.9 3 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.6-.4z"/></svg>
@@ -60,11 +57,10 @@
     <div class="home">
       <div class="home__logo logo-hat" data-float>
         <img src="assets/logo-arena.png" alt="Arena Sports" width="608" height="427">
-        <svg class="hat" viewBox="0 0 120 90" aria-hidden="true"><use href="#santa-hat"/></svg>
       </div>
-      <p class="chip-live"><span class="dot"></span>2ª edición · Copa Interiglesias</p>
-      <h1 class="home__title"><span class="t1">Faith Cup</span><span class="t2">Navideña</span></h1>
-      <p class="home__meta"><b>9 – 13 DIC</b><i></i>River Side Campus<i></i>Fútbol · Vóley</p>
+      <p class="chip-live"><span class="dot"></span><span id="home-chip">1ª edición · Micro libre</span></p>
+      <h1 class="home__title"><span class="t1" id="home-t1">Arena</span><span class="t2" id="home-t2">Cup</span></h1>
+      <p class="home__meta"><b id="home-fechas">FEB 2027</b><i></i>Riverside<i></i>Micro 5 vs 5</p>
 
       <div class="cd" id="countdown">
         <p class="cd__label" id="cd-label">Abren inscripciones en</p>
@@ -78,17 +74,16 @@
 
       <div class="home__ctas">
         <button class="btn btn--lime" type="button" data-reg="">
-          Inscribir mi iglesia
+          Inscribir mi equipo
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
       </div>
 
-      <button class="mission" type="button" data-go="navidad" aria-label="Misión Navidad: ver regalos">
-        <span class="mission__gift" aria-hidden="true">🎁</span>
-        <span class="mission__txt"><b>Misión Navidad</b><small>5 regalos por equipo</small></span>
-        <span class="mission__count"><b id="mission-num">0</b><small id="mission-goal">/ 500</small></span>
+      <button class="mission" type="button" data-go="incluye" aria-label="Ver lo que incluye la inscripción">
+        <span class="mission__gift" aria-hidden="true">📲</span>
+        <span class="mission__txt"><b>Incluye Camerino</b><small>+ resumen de cada partido</small></span>
+        <span class="mission__count"><b>Hasta $1,2 M</b></span>
         <svg class="mission__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        <span class="mission__bar" aria-hidden="true"><span id="mission-fill"></span></span>
       </button>
 
       <div class="follow" id="follow" aria-label="Síguenos en redes"></div>
@@ -145,34 +140,20 @@
   <section class="view" id="v-agenda" data-view="agenda" aria-label="Calendario">
     <div class="view__head">
       <p class="eyebrow">Calendario</p>
-      <h2 class="h2">Cinco días, <em>dos canchas</em></h2>
+      <h2 class="h2">Febrero en <em>Riverside</em></h2>
     </div>
     <div class="days" id="days" role="tablist" aria-label="Días"></div>
     <div class="agenda" id="agenda" role="tabpanel"></div>
   </section>
 
-  <!-- ============ NAVIDAD ============ -->
-  <section class="view" id="v-navidad" data-view="navidad" aria-label="Donaciones">
+  <!-- ============ INCLUYE ============ -->
+  <section class="view" id="v-incluye" data-view="incluye" aria-label="Lo que incluye">
     <div class="view__head">
-      <p class="eyebrow">🎁 Misión Navidad</p>
-      <h2 class="h2">Cada regalo <em>enciende el árbol</em></h2>
+      <p class="eyebrow">Tu inscripción incluye</p>
+      <h2 class="h2">Mucho más que <em>un partido</em></h2>
     </div>
-    <div class="xmas">
-      <div class="xmas__tree">
-        <canvas class="stage" id="stage-tree" aria-label="Árbol de Navidad en 3D que se enciende con cada regalo" role="img"></canvas>
-        <span class="xmas__drag" aria-hidden="true">↔ gíralo</span>
-      </div>
-      <div class="xmas__panel">
-        <div class="gifts"><span class="gifts__num" id="gift-num">0</span><span class="gifts__lbl">regalos<br>recogidos</span></div>
-        <div class="candy"><div class="candy__fill" id="candy"></div></div>
-        <div class="goals" id="goals"></div>
-        <div class="minicards">
-          <button class="mini" type="button" data-mission><span>❔</span>¿Por qué?</button>
-          <button class="mini" type="button" data-sheet="ranking"><span>❤️</span>Ranking</button>
-          <button class="mini" type="button" data-sheet="dinamicas"><span>🎅</span>Dinámicas</button>
-        </div>
-      </div>
-    </div>
+    <div class="inc" id="incluye"></div>
+    <div class="inc__cta"><button class="btn btn--lime" type="button" data-reg="">Inscribir mi equipo</button></div>
   </section>
 
   <!-- ============ REDES ============ -->
@@ -180,7 +161,7 @@
     <div class="view__head">
       <p class="eyebrow">Síguenos</p>
       <h2 class="h2">Vive el torneo <em>en redes</em></h2>
-      <p class="redes__lead">Grupos, resultados del día, los mejores goles, el sorteo y la entrega de regalos. Todo sale primero aquí.</p>
+      <p class="redes__lead">Grupos, resultados, el resumen de cada partido, la carta del jugador de la fecha y la foto de cada equipo. Todo sale primero aquí.</p>
     </div>
     <div class="redes" id="redes"></div>
   </section>
@@ -202,8 +183,8 @@
   <button class="dock__btn" type="button" data-go="agenda">
     <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Agenda</span>
   </button>
-  <button class="dock__btn" type="button" data-go="navidad">
-    <svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg><span>Misión</span>
+  <button class="dock__btn" type="button" data-go="incluye">
+    <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/><path d="M9 9l2 2 4-4"/></svg><span>Incluye</span>
   </button>
   <button class="dock__btn" type="button" data-go="redes">
     <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg><span>Síguenos</span>
@@ -231,7 +212,7 @@
   <div class="rg__panel" role="dialog" aria-modal="true" aria-labelledby="rg-title">
     <div class="rg__head">
       <div class="rg__bar">
-        <p class="rg__kicker">Inscripción · Faith Cup Navideña</p>
+        <p class="rg__kicker" id="rg-kicker">Inscripción · Arena Cup</p>
         <button class="rg__close" id="rg-close" type="button" aria-label="Cerrar inscripción"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <h2 class="rg__title" id="rg-title">Elige la <em>categoría</em></h2>
@@ -247,40 +228,6 @@
     </div>
   </div>
 </div>
-
-<!-- Explicación de la Misión Navidad -->
-<div class="mi" id="mi" aria-hidden="true">
-  <div class="mi__card" role="dialog" aria-modal="true" aria-labelledby="mi-title">
-    <div class="mi__glow" aria-hidden="true"></div>
-    <p class="mi__kicker">Lo que nos hace distintos</p>
-    <h2 class="mi__title" id="mi-title">Misión <em>Navidad</em></h2>
-    <p class="mi__lead">Este torneo no solo se juega por un trofeo. Se juega para que ningún niño se quede sin regalo esta Navidad.</p>
-    <ol class="mi__steps">
-      <li><span class="mi__n">1</span><div><b>Cada equipo trae 5 regalos</b><small>Juguetes nuevos o ropa en buen estado, al inscribirse o antes del primer partido.</small></div></li>
-      <li><span class="mi__n">2</span><div><b>El público también dona</b><small>Hay un punto de donación en todos los partidos, y quien dona entra al sorteo del Gol Navideño.</small></div></li>
-      <li><span class="mi__n">3</span><div><b>Todo llega a los niños</b><small>Lo entregamos a una fundación aliada y publicamos la entrega con fotos y video.</small></div></li>
-    </ol>
-    <p class="mi__meta">Meta: <b id="mi-goal">500 regalos</b> · cada regalo enciende una luz del árbol</p>
-    <button class="btn btn--lime btn--block" type="button" id="mi-ok">Ver el árbol</button>
-  </div>
-</div>
-
-<!-- Gorrito de Papá Noel -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="hatRed" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff4a55"/><stop offset=".55" stop-color="#d4141f"/><stop offset="1" stop-color="#8e0b13"/>
-    </linearGradient>
-    <radialGradient id="furG" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dde3"/></radialGradient>
-    <symbol id="santa-hat" viewBox="0 0 120 90">
-      <path d="M12 68 C 18 34, 44 8, 82 8 C 104 8, 116 22, 112 40 C 102 30, 90 28, 80 34 C 92 44, 98 56, 100 68 Z" fill="url(#hatRed)"/>
-      <path d="M26 46 C 40 24, 62 14, 86 14" stroke="#ff8a91" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".5"/>
-      <path d="M60 66 C 72 50, 78 40, 80 34 C 90 44, 96 56, 98 66Z" fill="#000" opacity=".18"/>
-      <rect x="4" y="60" width="104" height="22" rx="11" fill="url(#furG)"/>
-      <circle cx="112" cy="44" r="11" fill="url(#furG)"/>
-    </symbol>
-  </defs>
-</svg>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
