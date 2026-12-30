@@ -775,8 +775,9 @@
   function incluye() {
     const el = $('#incluye'); if (!el) return;
     el.innerHTML = C.incluye.map((x, i) => `<article class="inc__card ${x.destacado ? 'is-big' : ''}">
+      <div class="inc__img">${(window.INC_ART || {})[x.id] || ''}</div>
       <div class="inc__top">
-        <span class="inc__ico" aria-hidden="true"><svg viewBox="0 0 24 24">${INC_ICON[x.id] || ''}</svg></span>
+        <span class="inc__emo" aria-hidden="true">${x.emoji || ''}</span>
         <span class="inc__grp">${esc(x.grupo || '')}</span>
         <span class="inc__n">${String(i + 1).padStart(2, '0')}</span>
       </div>
