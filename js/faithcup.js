@@ -725,7 +725,6 @@
       E.map((e, i) => tr(i === 0 ? e.min + ' o más' : e.min + ' a ' + (E[i - 1].min - 1), short(e.campeon), short(e.sub))).join('') +
       (FT.length ? `<p class="tiers__t">${esc(cat.premio.fisicos || 'Premios físicos')}</p>` + FT.map(f => `<div class="tier tier--low"><span>${esc(f.k)}</span><em>${esc(f.t)}</em></div>`).join('') : '') +
       (cat.premio.tercero ? `<p class="tiers__foot">3er puesto: ${esc(cat.premio.tercero.toLowerCase())}.</p>` : '');
-    $('#pz-format-txt').textContent = (cat.formato || ['Grupos', 'Semis', 'Final']).map(x => /grupos/i.test(x) ? 'Grupos' : x.split(' ')[0]).join(' → ');
     $('#pz-cats').hidden = C.categorias.length < 2;
     scenes.trophy && scenes.trophy.set(1, 0);
     if (animate && hasGsap) gsap.fromTo('#pz-result', { scale: .96 }, { scale: 1, duration: .5, ease: 'back.out(3)' });
@@ -775,7 +774,7 @@
   function incluye() {
     const el = $('#incluye'); if (!el) return;
     el.innerHTML = C.incluye.map((x, i) => `<article class="inc__card ${x.destacado ? 'is-big' : ''}">
-      <div class="inc__img">${(window.INC_ART || {})[x.id] || ''}</div>
+      <div class="inc__img"><video muted loop playsinline preload="none" poster="assets/inc/${x.id}.jpg" aria-hidden="true"><source src="assets/inc/${x.id}.mp4" type="video/mp4"></video></div>
       <div class="inc__top">
         <span class="inc__emo" aria-hidden="true">${x.emoji || ''}</span>
         <span class="inc__grp">${esc(x.grupo || '')}</span>
@@ -790,6 +789,18 @@
       const upd = () => { const w = el.firstElementChild ? el.firstElementChild.offsetWidth + 12 : 1; const i = Math.round(el.scrollLeft / w); $$('span', dots).forEach((d, k) => d.classList.toggle('on', k === i)); };
       el.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); upd();
     }
+    playWhenSeen($$('video', el));
+  }
+  // Videos en loop: solo corren mientras se ven (ahorra batería y datos)
+  function playWhenSeen(vids) {
+    if (!vids.length) return;
+    if (calm) { vids.forEach(v => v.pause()); return; }
+    if (!('IntersectionObserver' in window)) { vids.forEach(v => { v.preload = 'auto'; v.play().catch(() => {}); }); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) { v.preload = 'auto'; const p = v.play(); p && p.catch(() => {}); } else v.pause();
+    }), { threshold: 0.35 });
+    vids.forEach(v => io.observe(v));
   }
   // Nombre del torneo (sale de config.js)
   function nombre() {
@@ -826,7 +837,7 @@
     $$('.js-wa-link').forEach(a => { a.href = waLink(a.dataset.msg); a.target = '_blank'; a.rel = 'noopener'; });
     sheets(); countdown();
     if (has3D) {
-      try { scenes.trophy = trophyScene(); renderPrize(false); }
+      try { renderPrize(false); playWhenSeen($$('#pz-vid')); }
       catch (err) { console.warn('3D no disponible:', err); }
     }
     window.FCApp = {
