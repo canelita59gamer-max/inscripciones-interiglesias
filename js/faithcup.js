@@ -17,6 +17,7 @@
   const money = n => '$' + Number(n).toLocaleString('es-CO');
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const NOMBRE = C.nombre + ' ' + C.anio;
+  const short = n => n >= 1e6 ? '$' + String(+(n / 1e6).toFixed(1)).replace('.', ',') + ' M' : '$' + Math.round(n / 1e3) + ' mil';
   const waLink = msg => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
 
   /* ---------------- Fase del torneo ---------------- */
@@ -43,7 +44,7 @@
     g.fillStyle = bg; g.fillRect(0, 0, 1024, 512);
     const strip = (x, y, wd, ht, col, blur) => { g.filter = `blur(${blur}px)`; g.fillStyle = col; g.fillRect(x, y, wd, ht); };
     strip(80, 60, 260, 70, '#ffffff', 18); strip(600, 40, 340, 50, '#fff6dc', 22);
-    strip(420, 300, 200, 160, '#2ee6ff', 50); strip(0, 340, 160, 120, '#8b5cf6', 50);
+    strip(420, 300, 200, 160, '#c8f000', 50); strip(0, 340, 160, 120, '#8b5cf6', 50);
     strip(850, 260, 170, 200, '#f2c14e', 50); g.filter = 'none';
     const tex = new THREE.CanvasTexture(c); tex.mapping = THREE.EquirectangularReflectionMapping;
     const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromEquirectangular(tex).texture;
@@ -134,19 +135,19 @@
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.25));
     const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 4, 5); scene.add(key);
-    const rimR = new THREE.PointLight(0x7c5cff, 3, 14); rimR.position.set(-4, -1, 2); scene.add(rimR);
+    const rimR = new THREE.PointLight(0xc8f000, 3, 14); rimR.position.set(-4, -1, 2); scene.add(rimR);
     const rimG = new THREE.PointLight(0xf2c14e, 2.5, 14); rimG.position.set(4, -2, 1); scene.add(rimG);
 
     // Esfera principal
     const orn = new THREE.Group();
-    const ball = soccerBall(1, 0x2ee6ff, 0x031014, { metalness: .25, roughness: .16, emissive: 0x002a33, envMapIntensity: .7 });
+    const ball = soccerBall(1, 0xc8f000, 0x0b0e02, { metalness: .25, roughness: .16, emissive: 0x1c2600, envMapIntensity: .7 });
     orn.add(ball);
     const pivot = new THREE.Group(); pivot.add(orn); orn.position.y = 0; pivot.position.set(2.2, 2.8, -1.5);
     scene.add(pivot);
 
     // Bolas pequeñas y balones flotando
     const minis = [];
-    [[0x8b5cf6, -2.6, 2.2, -2, .42], [0xf2c14e, -3.2, -2.4, -3, .36], [0x8b5cf6, 1.4, -3.6, -4, .5], [0x2ee6ff, -1.4, 4, -5, .4]]
+    [[0x2b2f27, -2.6, 2.2, -2, .42], [0xf2c14e, -3.2, -2.4, -3, .36], [0x2b2f27, 1.4, -3.6, -4, .5], [0xc8f000, -1.4, 4, -5, .4]]
       .forEach(([col, x, y, z, s]) => {
         const m = new THREE.Mesh(new THREE.SphereGeometry(s, 48, 48), new THREE.MeshPhysicalMaterial({ color: col, metalness: .7, roughness: .15, clearcoat: 1, envMapIntensity: 1.3 }));
         m.position.set(x, y, z); m.userData = { y, ph: Math.random() * 6 }; scene.add(m); minis.push(m);
@@ -157,7 +158,7 @@
 
     // Bokeh: luces de estadio desenfocadas al fondo
     const N = 70, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
-    const palette = [new THREE.Color(0x2ee6ff), new THREE.Color(0x8b5cf6), new THREE.Color(0xf2c14e), new THREE.Color(0xffffff)];
+    const palette = [new THREE.Color(0xc8f000), new THREE.Color(0x2b2f27), new THREE.Color(0xf2c14e), new THREE.Color(0xffffff)];
     for (let i = 0; i < N; i++) {
       pos[i * 3] = (Math.random() - .5) * 18; pos[i * 3 + 1] = (Math.random() - .5) * 12; pos[i * 3 + 2] = -6 - Math.random() * 8;
       const c = palette[i % 4]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
@@ -212,14 +213,14 @@
     scene.add(new THREE.AmbientLight(0xffffff, .25));
     const key = new THREE.SpotLight(0xfff4dc, 2.6, 30, .55, .6); key.position.set(3, 8, 5); scene.add(key);
     const fill = new THREE.DirectionalLight(0xffe3a8, .7); fill.position.set(-4, 3, 4); scene.add(fill);
-    const rim = new THREE.PointLight(0x2ee6ff, 3, 14); rim.position.set(-3.2, 2.6, -2.4); scene.add(rim);
-    const rim2 = new THREE.PointLight(0x8b5cf6, 2.4, 14); rim2.position.set(3.2, 1, -2.4); scene.add(rim2);
+    const rim = new THREE.PointLight(0xc8f000, 3, 14); rim.position.set(-3.2, 2.6, -2.4); scene.add(rim);
+    const rim2 = new THREE.PointLight(0x2b2f27, 2.4, 14); rim2.position.set(3.2, 1, -2.4); scene.add(rim2);
 
     const lin = h => new THREE.Color(h).convertSRGBToLinear();
     const gold = new THREE.MeshPhysicalMaterial({ color: lin(0xf5c451), metalness: 1, roughness: .14, clearcoat: .8, clearcoatRoughness: .1, envMapIntensity: 2.2, side: THREE.DoubleSide });
     const goldSatin = new THREE.MeshPhysicalMaterial({ color: lin(0xd9a53a), metalness: 1, roughness: .32, envMapIntensity: 1.8 });
     const black = new THREE.MeshPhysicalMaterial({ color: 0x0a0a0a, metalness: .5, roughness: .18, clearcoat: 1, clearcoatRoughness: .05 });
-    const lime = new THREE.MeshStandardMaterial({ color: 0x2ee6ff, emissive: 0x9fbf00, emissiveIntensity: .9 });
+    const lime = new THREE.MeshStandardMaterial({ color: 0xc8f000, emissive: 0x9fbf00, emissiveIntensity: .9 });
 
     const trophy = new THREE.Group();
     const V = (x, y) => new THREE.Vector2(x, y);
@@ -357,7 +358,7 @@
   function enterAnim(name) {
     if (!hasGsap) return;
     const v = $(`#v-${name}`);
-    const items = $$('.view__head > *, .days, .agenda > *, .pills, .result, .result__note, .format, .inc__card, .inc__cta, .hint, .dots', v);
+    const items = $$('.view__head > *, .days, .agenda > *, .pills, .result, .result__note, .format, .tiers, .inc__card, .inc__cta, .hint, .dots', v);
     gsap.fromTo(items, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power3.out', stagger: .05, delay: .25 });
     if (name === 'categorias') coverflowUpdate();
     if (name === 'redes' && hasGsap) gsap.fromTo('.red', { y: 50, rotationX: -35, opacity: 0 }, { y: 0, rotationX: 0, opacity: 1, duration: .8, stagger: .1, ease: 'expo.out', delay: .3, clearProps: 'transform' });
@@ -422,7 +423,7 @@
       }[fase()];
       return `<h3 id="sheet-title">Inscribe tu equipo</h3><p class="sub">${t}</p>
         <ul class="list">
-          <li data-i="⚽">Arma tu plantilla: 5 en cancha, hasta 12 jugadores.</li>
+          <li data-i="⚽">Arma tu plantilla: 5 en cancha, hasta 10 jugadores.</li>
           <li data-i="🪪">Documento de cada jugador: 15 años o más.</li>
           <li data-i="📲">Tu equipo recibe su <b>Camerino</b> y el <b>resumen de cada partido</b>.</li>
           <li data-i="💳">Paga la inscripción para asegurar el cupo.</li>
@@ -436,31 +437,41 @@
     },
     categoria(id) {
       const c = C.categorias.find(x => x.id === id);
-      const st = estadoCat(c);
-      const premio = c.premio.tipo === 'dinero' ? 'Hasta ' + money(c.premio.escalas[0].campeon) + ' + trofeo y medallas' : 'Trofeo + medallas';
-      return `<span class="badge badge--${st.cls}">${st.txt}</span>
-        <h3 id="sheet-title">${esc(c.nombre)}</h3><p class="sub">${esc(c.deporte)} · ${esc(c.edad)} · nacidos ${esc(c.nacimiento)}</p>
-        <div class="kv">
-          <div class="gold"><small>Inscripción</small><b>${money(c.inscripcion)}</b></div>
-          <div class="gold"><small>Campeón</small><b>${premio}</b></div>
-          <div><small>Cancha</small><b>${esc(c.cancha)}</b></div>
-          <div><small>Equipos</small><b>Máximo ${c.maxEquipos}</b></div>
-          <div class="wide"><small>Cuándo juega</small><b>${esc(c.cuando)}</b></div>
-          <div class="wide"><small>Equipo</small><b>${esc(c.jugadores)}</b></div>
-          <div class="wide"><small>Partidos</small><b>${esc(c.partido)}</b></div>
-          ${c.premio.fisicos ? `<div class="wide"><small>Además</small><b>${esc(c.premio.fisicos)}</b></div>` : ''}
-          ${c.premio.especial ? `<div class="wide"><small>Premio especial</small><b>${esc(c.premio.especial)}</b></div>` : ''}
-          ${c.arbitraje ? `<div class="wide"><small>Arbitraje</small><b>Aparte · unos ${money(c.arbitraje)} por equipo por partido</b></div>` : ''}
-          <div class="wide"><small>Para abrir</small><b>Mínimo ${c.minEquipos} equipos · máximo ${c.maxEquipos}</b></div>
+      const st = estadoCat(c), top = c.premio.escalas[0];
+      const stat = (v, l, s2) => `<div class="stat"><b>${v}</b><span>${l}</span>${s2 ? `<small>${s2}</small>` : ''}</div>`;
+      const row = (l, v) => `<div class="irow"><span>${l}</span><b>${v}</b></div>`;
+      return `<div class="sheet-cat">
+          <div class="sheet-cat__head"><span class="sheet-cat__sport">${esc(c.deporte)} · 5 vs 5</span><span class="badge badge--${st.cls}">${st.txt}</span></div>
+          <h3 id="sheet-title" class="sheet-cat__name">${esc(c.nombre)}</h3>
+          <p class="sheet-cat__age">${esc(c.edad)} · nacidos ${esc(c.nacimiento)}</p>
+        </div>
+        <div class="stats">
+          ${stat(short(top.campeon), 'Campeón', 'en efectivo')}
+          ${stat(short(c.inscripcion), 'Inscripción', 'por equipo')}
+          ${stat(c.maxJugadores, 'Jugadores', 'máximo, 5 en cancha')}
+          ${stat(c.minEquipos + '+', 'Equipos', esc(c.equiposTexto || ''))}
+          ${c.arbitraje ? stat(short(c.arbitraje), 'Arbitraje', 'aprox., por partido') : ''}
+          ${stat("2×20'", 'Partido', 'dos tiempos')}
+        </div>
+        <div class="irows">
+          ${row('Cancha', esc(c.cancha))}
+          ${row('Cuándo', esc(c.cuando))}
+          ${row('Premios físicos', esc(c.premio.fisicos || 'Copas y medallas'))}
+          ${c.premio.especial ? row('Extra', esc(c.premio.especial)) : ''}
         </div>
         <button class="btn btn--glass btn--block" type="button" data-go="premios" data-close data-cat="${c.id}" style="margin-bottom:8px">Ver premios</button>
-        <button class="btn btn--lime btn--block" type="button" data-reg="${c.id}">Inscribir equipo en ${esc(c.nombre)}</button>`;
+        <button class="btn btn--lime btn--block" type="button" data-reg="${c.id}">Inscribir mi equipo</button>`;
     },
     formato() {
       const cat = prizeState.cat;
       const pasos = cat.formato || ['Fase de grupos', 'Semifinales', 'Final'];
-      return `<h3 id="sheet-title">Formato</h3><p class="sub">${esc(cat.nombre)} · ${cat.minEquipos} a ${cat.maxEquipos} equipos. Los grupos salen cuando cierren las inscripciones.</p>
-        <div class="fmt">${pasos.map((x, i) => `${i ? '<p class="arrow">↓</p>' : ''}<div class="ko"><span class="${i === pasos.length - 1 ? 'f' : ''}">${i === pasos.length - 1 ? '🏆 ' : ''}${esc(x)}</span></div>`).join('')}</div>
+      const grupo = L => `<div class="grp2"><b>Grupo ${L}</b>${[1, 2, 3, 4].map(i => `<span class="${i < 3 ? 'q' : ''}">${L}${i}</span>`).join('')}</div>`;
+      return `<h3 id="sheet-title">Formato</h3><p class="sub">Con 12 equipos. Si se inscriben más o menos, ajustamos los grupos al cerrar inscripciones.</p>
+        <div class="fmt2">
+          <div class="fmt2__grps">${grupo('A')}${grupo('B')}${grupo('C')}</div>
+          <p class="fmt2__note">Pasan los 2 primeros de cada grupo y los 2 mejores terceros</p>
+          <div class="fmt2__ko">${pasos.slice(1).map((x, i, a) => `<div class="ko2 ${i === a.length - 1 ? 'ko2--final' : ''}"><span>${i + 1}</span><b>${esc(x)}</b></div>`).join('')}</div>
+        </div>
         <div class="acc"><details><summary>Desempates y penales</summary><div class="body"><ul>
         <li>Ganado 3, empate 1, perdido 0.</li><li>Desempate: diferencia de gol, goles a favor, resultado entre ellos.</li>
         <li>Empate en eliminatoria: 3 penales por equipo; si sigue, muerte súbita.</li></ul></div></details></div>`;
@@ -635,7 +646,7 @@
           <p class="ccard__age">${esc(c.edad)}</p>
           <div class="ccard__chips"><span>${esc(c.cancha)}</span><span>${esc(c.cuando.split(' + ')[0])}</span></div>
           <div class="ccard__foot">
-            <div class="ccard__prize"><small>Campeón${c.premio.tipo === 'dinero' ? ' · hasta' : ''}</small><b>${premio}</b></div>
+            <div class="ccard__prize"><small>Campeón</small><b>${premio}</b></div>
             <span class="ccard__open" aria-hidden="true">+</span>
           </div>
         </button></div>`;
@@ -710,9 +721,17 @@
       camp.textContent = 'Trofeo'; camp.dataset.v = 0; sub.textContent = 'Medallas'; sub.dataset.v = 0;
     } else { countTo(camp, p.campeon); countTo(sub, p.sub); }
     $('#pz-camp-x').hidden = $('#pz-sub-x').hidden = !!p.especie;
-    const esc2 = cat.premio.escalas || [];
-    $('#pz-note').textContent = p.especie ? 'Premio en especie' : esc2.map(e => `Con ${e.min}${e === esc2[0] ? ' o más' : ''} equipos: ${money(e.campeon)} y ${money(e.sub)}`).join(' · ') + (cat.premio.tercero ? ' · 3er puesto: ' + cat.premio.tercero.toLowerCase() : '') + (cat.premio.fisicos ? '. ' + cat.premio.fisicos + '.' : '');
-    $('#pz-format-txt').textContent = (cat.formato || ['Grupos', 'Semis', 'Final']).map(x => x.split(' ')[0] === 'Fase' ? 'Grupos' : x.split(' ')[0]).join(' → ');
+    const E = cat.premio.escalas || [];
+    const tr = (k, a, b2) => `<div class="tier"><span>${k}</span><b>${a}</b><b>${b2}</b></div>`;
+    const FT = cat.premio.fisicosTiers || [];
+    $('#pz-note').innerHTML = p.especie ? '' :
+      `<p class="tiers__t">Efectivo fijo</p>` +
+      `<div class="tier tier--head"><span>Equipos</span><b>Campeón</b><b>Subcampeón</b></div>` +
+      E.map((e, i) => tr(i === 0 ? e.min + ' o más' : e.min + ' a ' + (E[i - 1].min - 1), short(e.campeon), short(e.sub))).join('') +
+      (FT.length ? `<p class="tiers__t">${esc(cat.premio.fisicos || 'Premios físicos')}</p>` + FT.map(f => `<div class="tier tier--low"><span>${esc(f.k)}</span><em>${esc(f.t)}</em></div>`).join('') : '') +
+      (cat.premio.tercero ? `<p class="tiers__foot">3er puesto: ${esc(cat.premio.tercero.toLowerCase())}.</p>` : '');
+    $('#pz-format-txt').textContent = (cat.formato || ['Grupos', 'Semis', 'Final']).map(x => /grupos/i.test(x) ? 'Grupos' : x.split(' ')[0]).join(' → ');
+    $('#pz-cats').hidden = C.categorias.length < 2;
     scenes.trophy && scenes.trophy.set(1, 0);
     if (animate && hasGsap) gsap.fromTo('#pz-result', { scale: .96 }, { scale: 1, duration: .5, ease: 'back.out(3)' });
   }
@@ -722,7 +741,7 @@
      ========================================================= */
   function agenda() {
     const days = $('#days'), box = $('#agenda');
-    const short = { grupos: ['Grupos', 'Febrero'], semis: ['Semis', 'Por confirmar'], final: ['Final', 'Con VAR'] };
+    const short = { f1: ['Fecha 1-2', '12 – 14 feb'], f2: ['Fecha 3', '19 – 21 feb'], f3: ['Cuartos', '26 – 28 feb'], f4: ['Final', '5 – 7 mar'] };
     days.innerHTML = C.calendario.map((d, i) => `<button class="day" type="button" role="tab" aria-selected="${i === 0}" data-i="${i}"><b>${short[d.id] ? short[d.id][0] : esc(d.etiqueta)}</b><small>${short[d.id] ? short[d.id][1] : ''}</small></button>`).join('');
     function show(i, animate) {
       const d = C.calendario[i];
@@ -749,13 +768,27 @@
   /* =========================================================
      INCLUYE: lo que trae la inscripción
      ========================================================= */
+  const PREVIEW = {
+    camerino: `<div class="pv pv-phone"><i class="pv-notch"></i><div class="pv-row"><span class="pv-shirt"></span><div><b>Tu equipo</b><small>Grupo A · 2º</small></div></div><div class="pv-table"><p><span>1</span>Galácticos<b>6</b></p><p class="me"><span>2</span>Tu equipo<b>4</b></p><p><span>3</span>Rayo FC<b>3</b></p></div><div class="pv-chips"><span>Plantilla</span><span>Tabla</span><span>Goles</span></div></div>`,
+    resumen: `<div class="pv pv-video"><div class="pv-play"></div><div class="pv-bar"><i></i></div><p class="pv-score"><span>Tu equipo</span><b>3 – 2</b><span>Rayo FC</span></p></div>`,
+    var: `<div class="pv pv-var"><div class="pv-screen"><span>VAR</span><i class="pv-line"></i></div><p>Revisando jugada…</p></div>`,
+    arbitros: `<div class="pv pv-ref"><span class="pv-card y"></span><span class="pv-card r"></span><svg viewBox="0 0 48 48"><circle cx="18" cy="28" r="12"/><path d="M28 22h16v8H30"/></svg></div>`,
+    petos: `<div class="pv pv-bib"><svg viewBox="0 0 80 80"><path d="M26 8l-16 8 6 16 8-4v44h32V28l8 4 6-16-16-8c-2 6-8 10-14 10s-12-4-14-10z"/><text x="40" y="56" text-anchor="middle">10</text></svg></div>`,
+    carta: `<div class="pv pv-mvp"><div class="pv-mvp__card"><b>91</b><small>MVP</small><span class="pv-mvp__ph"></span><p>Figura de la fecha</p></div></div>`,
+    foto: `<div class="pv pv-photo"><div class="pv-frame"><span></span><span></span><span></span><span></span><span></span></div><p>Foto oficial</p></div>`
+  };
   function incluye() {
     const el = $('#incluye'); if (!el) return;
-    el.innerHTML = C.incluye.map(x => `<div class="inc__card ${x.destacado ? 'inc__card--big' : ''}">
-      <span class="inc__ico" aria-hidden="true">${x.icono}</span>
-      <div><b>${esc(x.titulo)}</b><small>${esc(x.texto)}</small></div>
-      ${x.destacado ? '<span class="inc__tag">Nuevo</span>' : ''}
-    </div>`).join('');
+    el.innerHTML = C.incluye.map((x, i) => `<article class="inc__card ${x.destacado ? 'is-big' : ''}">
+      <div class="inc__pv" aria-hidden="true">${PREVIEW[x.id] || ''}</div>
+      <div class="inc__txt"><span class="inc__n">${String(i + 1).padStart(2, '0')}</span><small class="inc__tag">${esc(x.tag || '')}</small><b>${esc(x.titulo)}</b><p>${esc(x.texto)}</p></div>
+    </article>`).join('');
+    const dots = $('#inc-dots');
+    if (dots) {
+      dots.innerHTML = C.incluye.map(() => '<span></span>').join('');
+      const upd = () => { const w = el.firstElementChild ? el.firstElementChild.offsetWidth + 12 : 1; const i = Math.round(el.scrollLeft / w); $$('span', dots).forEach((d, k) => d.classList.toggle('on', k === i)); };
+      el.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); upd();
+    }
   }
   // Nombre del torneo (sale de config.js)
   function nombre() {
@@ -773,24 +806,13 @@
      INTRO
      ========================================================= */
   function intro() {
-    const el = $('#intro');
-    if (!hasGsap) { el.remove(); return; }
-    const tl = gsap.timeline();
-    // Seguro: si el celular va lento, la intro nunca tapa la página más de 4 s
-    setTimeout(() => { if (document.body.contains(el)) { tl.progress(1); } }, 4000);
-    tl.from('.intro__logo', { scale: .6, opacity: 0, duration: .6, ease: 'back.out(2)' })
-      .to('.intro__bar span', { width: '100%', duration: .7, ease: 'power2.inOut' }, '-=.5')
-      .to(el, { opacity: 0, scale: 1.08, duration: .5, ease: 'power2.in', onComplete: () => el.remove() })
-      .from('.home__logo', { y: 60, scale: .7, opacity: 0, duration: 1, ease: 'expo.out' }, '-=.15')
-      .from('.chip-live', { y: 14, opacity: 0, duration: .5 }, '-=.8')
-      .from('.home__title .t1', { y: 80, rotationX: -80, opacity: 0, duration: 1, ease: 'expo.out', transformOrigin: '50% 100%' }, '-=.6')
-      .from('.home__title .t2', { y: 30, opacity: 0, scale: .9, duration: .9, ease: 'expo.out' }, '-=.7')
-      .from('.home__meta', { y: 12, opacity: 0, duration: .5 }, '-=.6')
-      .fromTo('.cd__cell', { y: 30, rotationX: -90, opacity: 0 }, { y: 0, rotationX: 0, opacity: 1, duration: .7, stagger: .08, ease: 'back.out(1.8)', immediateRender: false }, '-=.5')
-      .from('.home__ctas > *, .mission', { y: 16, opacity: 0, duration: .5, stagger: .1 }, '-=.4')
-      .from('.dock', { y: 120, duration: .8, ease: 'expo.out' }, '-=.6')
-      .from('.top, .wa', { opacity: 0, duration: .5 }, '-=.5');
-    gsap.to('[data-float]', { y: -8, duration: 2.4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    if (!hasGsap) return;
+    // Entrada sobria: el escudo aparece de una sola pieza, sin animaciones que bajen
+    gsap.timeline()
+      .from('.home__brand', { opacity: 0, scale: .94, duration: .8, ease: 'power3.out' })
+      .from('.home__meta, .cd, .follow', { y: 12, opacity: 0, duration: .5, stagger: .08 }, '-=.4')
+      .from('.dock', { y: 100, duration: .7, ease: 'expo.out' }, '-=.5')
+      .from('.top, .wa', { opacity: 0, duration: .4 }, '-=.4');
   }
 
   /* =========================================================

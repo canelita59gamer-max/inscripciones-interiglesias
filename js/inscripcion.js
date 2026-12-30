@@ -401,7 +401,7 @@
 
   /* ---------------- Celebración ---------------- */
   function burst() {
-    const box = $('#rg'), colors = ['#2ee6ff', '#8b5cf6', '#f2c14e', '#ffffff'];
+    const box = $('#rg'), colors = ['#c8f000', '#ffffff', '#f2c14e', '#ffffff'];
     for (let i = 0; i < 46; i++) {
       const s = document.createElement('i'); s.className = 'rg-confetti';
       s.style.background = colors[i % 4]; s.style.left = 50 + (Math.random() - .5) * 20 + '%';

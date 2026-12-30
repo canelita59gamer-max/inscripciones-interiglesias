@@ -4,31 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Arena Sports Cup 2027</title>
-<meta name="description" content="Torneo de micro libre 5 vs 5 de Arena Sports en Riverside, febrero 2027. Premio de hasta $1.200.000.">
-<meta name="theme-color" content="#050707">
+<meta name="description" content="Torneo de micro libre 5 vs 5 de Arena Sports en Riverside, febrero 2027. Premio de $1.200.000 al campeón.">
+<meta name="theme-color" content="#050605">
 <meta property="og:title" content="Arena Sports Cup 2027 · Micro libre">
-<meta property="og:description" content="Micro 5 vs 5 · Riverside · febrero 2027 · Premio de hasta $1.200.000.">
+<meta property="og:description" content="Micro 5 vs 5 · Riverside · febrero 2027 · Premio de $1.200.000 al campeón.">
 <meta property="og:image" content="assets/logo-arena.png">
 <link rel="icon" href="assets/logo-arena.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,62.5..100,500..900;1,62.5..100,500..900&family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/faithcup.css">
 <link rel="stylesheet" href="css/inscripcion.css">
+<link rel="stylesheet" href="css/arena.css">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
 <!-- Fondo -->
 <div class="aurora" aria-hidden="true"></div>
-
-<!-- Intro -->
-<div class="intro" id="intro" aria-hidden="true">
-  <div class="intro__logo logo-hat">
-    <img src="assets/logo-arena.png" alt="" width="608" height="427">
-  </div>
-  <div class="intro__bar"><span></span></div>
-</div>
 
 <!-- Barra superior -->
 <header class="top">
@@ -55,11 +48,27 @@
   <section class="view view--home is-active" id="v-inicio" data-view="inicio" aria-label="Inicio">
     <canvas class="stage" id="stage-home" aria-hidden="true"></canvas>
     <div class="home">
-      <div class="home__logo logo-hat" data-float>
-        <img src="assets/logo-arena.png" alt="Arena Sports" width="608" height="427">
-      </div>
-      <p class="chip-live"><span class="dot"></span><span id="home-chip">1ª edición · Micro libre</span></p>
-      <h1 class="home__title"><span class="t1" id="home-t1">Arena Sports</span><span class="t2" id="home-t2">Cup 2027</span></h1>
+      <h1 class="home__brand">
+      <svg class="crest" viewBox="0 0 320 300" role="img" aria-label="Arena Sports Cup 2027">
+        <defs>
+          <linearGradient id="cr-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a10"/><stop offset="1" stop-color="#050605"/></linearGradient>
+          <linearGradient id="cr-lime" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6ff6b"/><stop offset="1" stop-color="#9fc200"/></linearGradient>
+        </defs>
+        <g transform="translate(160 0)">
+          <path d="M0 18 L58 34 Q72 38 72 52 L72 112 Q72 158 0 196 Q-72 158 -72 112 L-72 52 Q-72 38 -58 34 Z" fill="url(#cr-fill)" stroke="url(#cr-lime)" stroke-width="5"/>
+          <path d="M0 30 L50 44 Q62 47 62 58 L62 110 Q62 150 0 183 Q-62 150 -62 110 L-62 58 Q-62 47 -50 44 Z" fill="none" stroke="#c8f000" stroke-opacity=".28" stroke-width="1.5"/>
+          <g fill="url(#cr-lime)">
+            <path d="M-26 70 h52 v16 q0 30 -20 38 v12 h12 v10 h-36 v-10 h12 v-12 q-20 -8 -20 -38z"/>
+            <path d="M-26 76 h-12 q0 22 16 26 l2 -8 q-9 -3 -10 -12h4z M26 76 h12 q0 22 -16 26 l-2 -8 q9 -3 10 -12h-4z"/>
+          </g>
+          <circle cx="0" cy="58" r="11" fill="#050605" stroke="#c8f000" stroke-width="3"/>
+          <path d="M0 52 l5 4 -2 6 h-6 l-2 -6z" fill="#c8f000"/>
+          <g fill="#c8f000"><path d="M-22 6 l2.4 5 5.4.6-4 3.7 1.1 5.3-4.9-2.7-4.9 2.7 1.1-5.3-4-3.7 5.4-.6z"/><path d="M0 0 l3 6.2 6.8.8-5 4.6 1.4 6.7L0 15l-6.2 3.3 1.4-6.7-5-4.6 6.8-.8z"/><path d="M22 6 l2.4 5 5.4.6-4 3.7 1.1 5.3-4.9-2.7-4.9 2.7 1.1-5.3-4-3.7 5.4-.6z"/></g>
+        </g>
+        <text x="160" y="232" text-anchor="middle" class="crest__t1">ARENA SPORTS</text>
+        <text x="160" y="286" text-anchor="middle" class="crest__t2">CUP <tspan class="crest__y">2027</tspan></text>
+      </svg>
+      </h1>
       <p class="home__meta"><b id="home-fechas">FEB 2027</b><i></i>Riverside<i></i>Micro 5 vs 5</p>
 
       <div class="cd" id="countdown">
@@ -71,20 +80,6 @@
           <div class="cd__cell"><span data-u="s">00</span><small>seg</small></div>
         </div>
       </div>
-
-      <div class="home__ctas">
-        <button class="btn btn--lime" type="button" data-reg="">
-          Inscribir mi equipo
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
-      </div>
-
-      <button class="mission" type="button" data-go="incluye" aria-label="Ver lo que incluye la inscripción">
-        <span class="mission__gift" aria-hidden="true">📲</span>
-        <span class="mission__txt"><b>Incluye Camerino</b><small>+ resumen de cada partido</small></span>
-        <span class="mission__count"><b>$1,2 M + premios</b></span>
-        <svg class="mission__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
 
       <div class="follow" id="follow" aria-label="Síguenos en redes"></div>
     </div>
@@ -110,26 +105,27 @@
     <div class="prize">
       <div class="prize__stage">
         <canvas class="stage" id="stage-trophy" aria-hidden="true"></canvas>
-        <div class="prize__fee" id="pz-fee">Inscripción $350.000</div>
+        <div class="prize__fee" id="pz-fee">Inscripción $400.000</div>
+        <span class="prize__render">Las copas reales en render, muy pronto</span>
       </div>
 
       <div class="pills" id="pz-cats" role="radiogroup" aria-label="Categoría"></div>
 
       <div class="result" id="pz-result">
         <div class="result__main">
-          <span class="result__lbl">Campeón</span>
+          <span class="result__lbl">Campeón · levanta la copa</span>
           <span class="result__num" id="pz-camp">$1.500.000</span>
-          <span class="result__extra" id="pz-camp-x">🏆 + Trofeo y medallas</span>
+          <span class="result__extra" id="pz-camp-x">+ Trofeo y medallas de oro</span>
         </div>
         <div class="result__side">
-          <span class="result__lbl">Subcampeón</span>
+          <span class="result__lbl">Subcampeón · finalista</span>
           <span class="result__sub" id="pz-sub">$600.000</span>
-          <span class="result__extra" id="pz-sub-x">🥈 + Medallas</span>
+          <span class="result__extra" id="pz-sub-x">+ Medallas de plata</span>
         </div>
       </div>
-      <p class="result__note" id="pz-note">Con el cupo completo</p>
+      <div class="tiers" id="pz-note"></div>
       <button class="format" type="button" id="pz-format" data-sheet="formato">
-        <span class="format__icon" aria-hidden="true">⚽</span>
+        <span class="format__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5zM9 7h3v10H9M12 12h3"/></svg></span>
         <span class="format__txt" id="pz-format-txt">2 grupos de 4 → semis → final</span>
         <span class="format__go" aria-hidden="true">›</span>
       </button>
@@ -140,7 +136,7 @@
   <section class="view" id="v-agenda" data-view="agenda" aria-label="Calendario">
     <div class="view__head">
       <p class="eyebrow">Calendario</p>
-      <h2 class="h2">Febrero en <em>Riverside</em></h2>
+      <h2 class="h2">Un mes de <em>fútbol</em></h2>
     </div>
     <div class="days" id="days" role="tablist" aria-label="Días"></div>
     <div class="agenda" id="agenda" role="tabpanel"></div>
@@ -152,7 +148,8 @@
       <p class="eyebrow">Tu inscripción incluye</p>
       <h2 class="h2">Mucho más que <em>un partido</em></h2>
     </div>
-    <div class="inc" id="incluye"></div>
+    <div class="inc" id="incluye" tabindex="0" aria-label="Desliza para ver lo que incluye"></div>
+    <div class="dots" id="inc-dots" aria-hidden="true"></div>
     <div class="inc__cta"><button class="btn btn--lime" type="button" data-reg="">Inscribir mi equipo</button></div>
   </section>
 
