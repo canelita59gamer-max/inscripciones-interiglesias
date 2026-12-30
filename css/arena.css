@@ -220,3 +220,4 @@ em{font-family:var(--f-display);font-style:italic;font-weight:900;font-stretch:7
 .inc__card .inc__ico svg{width:32px;height:32px}
 .inc__card .inc__p{font-size:14px}
 .inc__top{margin-bottom:0}
+.inc:focus,.inc:focus-visible{outline:none}
