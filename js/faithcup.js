@@ -358,7 +358,7 @@
   function enterAnim(name) {
     if (!hasGsap) return;
     const v = $(`#v-${name}`);
-    const items = $$('.view__head > *, .days, .agenda > *, .pills, .result, .result__note, .format, .tiers, .inc__card, .inc__cta, .hint, .dots', v);
+    const items = $$('.view__head > *, .days, .agenda > *, .pills, .result, .result__note, .format, .tiers, .inc__card, .ask, .hint, .dots', v);
     gsap.fromTo(items, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power3.out', stagger: .05, delay: .25 });
     if (name === 'categorias') coverflowUpdate();
     if (name === 'redes' && hasGsap) gsap.fromTo('.red', { y: 50, rotationX: -35, opacity: 0 }, { y: 0, rotationX: 0, opacity: 1, duration: .8, stagger: .1, ease: 'expo.out', delay: .3, clearProps: 'transform' });
@@ -370,7 +370,7 @@
     // Deslizar a izquierda/derecha para cambiar de sección
     let sx = 0, sy = 0, st = 0, ok = false;
     $('#views').addEventListener('touchstart', e => {
-      ok = !e.target.closest('.coverflow, .pills, .days');
+      ok = !e.target.closest('.coverflow, .pills, .days, .inc, .sheet');
       sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
     }, { passive: true });
     $('#views').addEventListener('touchend', e => {
@@ -459,8 +459,8 @@
           ${row('Premios físicos', esc(c.premio.fisicos || 'Copas y medallas'))}
           ${c.premio.especial ? row('Extra', esc(c.premio.especial)) : ''}
         </div>
-        <button class="btn btn--glass btn--block" type="button" data-go="premios" data-close data-cat="${c.id}" style="margin-bottom:8px">Ver premios</button>
-        <button class="btn btn--lime btn--block" type="button" data-reg="${c.id}">Inscribir mi equipo</button>`;
+        <a class="btn btn--lime btn--block js-wa" href="#" data-msg="Hola, quiero inscribir mi equipo en ${esc(NOMBRE)}.">Separa tu cupo por WhatsApp</a>
+        <p class="ask">¿Quieres saber cómo pagar la inscripción? <a class="js-wa" href="#" data-msg="Hola, quiero saber cómo pagar la inscripción de ${esc(NOMBRE)}.">Escríbenos</a></p>`;
     },
     formato() {
       const cat = prizeState.cat;
@@ -488,34 +488,29 @@
         <button class="btn btn--lime btn--block" type="button" data-reg="">Inscribir mi equipo</button>`;
     },
     mas() {
-      return `<h3 id="sheet-title">Más</h3><p class="sub">Todo lo demás del torneo.</p>
+      return `<h3 id="sheet-title">Más</h3><p class="sub">Lo demás te lo contamos por WhatsApp.</p>
         <div class="menu">
           <button type="button" data-sheet="redes"><span>📲</span>Síguenos<small>Instagram, TikTok, YouTube</small></button>
-          <button type="button" data-sheet="reglamento"><span>📋</span>Reglamento<small>Las reglas claras</small></button>
+          <button type="button" data-sheet="reglamento"><span>📋</span>Reglamento<small>Lo básico</small></button>
           <button type="button" data-sheet="faq"><span>❓</span>Preguntas<small>Lo que siempre preguntan</small></button>
-          <button type="button" data-sheet="incluye"><span>📲</span>Qué incluye<small>Camerino, resumen y más</small></button>
-          <button type="button" data-sheet="patrocinar"><span>🤝</span>Patrocinar<small>Tu marca en la valla</small></button>
-          ${C.linkEnVivo ? `<a href="${esc(C.linkEnVivo)}" target="_blank" rel="noopener"><span>📺</span>En vivo<small>Grupos y resultados</small></a>` : `<button type="button" disabled style="opacity:.55"><span>📺</span>En vivo<small>Se activa en febrero</small></button>`}
+          <button type="button" data-sheet="patrocinar"><span>🤝</span>Patrocinar<small>Tu marca en el torneo</small></button>
           <button type="button" data-sheet="whatsapp"><span>💬</span>WhatsApp<small>Escríbenos</small></button>
-        </div>`;
+        </div>
+        <p class="ask">¿Quieres saber cómo pagar la inscripción? <a class="js-wa" href="#" data-msg="Hola, quiero saber cómo pagar la inscripción de ${esc(NOMBRE)}.">Escríbenos</a></p>`;
     },
     reglamento() {
-      return `<h3 id="sheet-title">Reglamento</h3><p class="sub">Reglas base. Pueden ajustarse antes del torneo.</p>
-        <div class="acc">${C.reglamento.map((r, i) => `<details ${i === 0 ? 'open' : ''}><summary>${esc(r.titulo)}</summary><div class="body"><ul>${r.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div></details>`).join('')}</div>`;
+      return `<h3 id="sheet-title">Reglamento</h3><p class="sub">Lo básico. El reglamento completo te lo mandamos por WhatsApp.</p>
+        <ul class="list">${C.reglamento.flatMap(r => r.items).slice(0, 5).map(t => `<li data-i="•">${esc(t)}</li>`).join('')}</ul>
+        <p class="ask">¿Quieres el reglamento completo? <a class="js-wa" href="#" data-msg="Hola, quiero el reglamento completo de ${esc(NOMBRE)}.">Escríbenos</a></p>`;
     },
     faq() {
       return `<h3 id="sheet-title">Preguntas</h3><p class="sub">Si no está aquí, escríbenos.</p>
-        <div class="acc">${C.faq.map(f => `<details><summary>${esc(f.p)}</summary><div class="body">${esc(f.r)}</div></details>`).join('')}</div>`;
+        <div class="acc">${C.faq.map(f => `<details><summary>${esc(f.p)}</summary><div class="body">${esc(f.r)}</div></details>`).join('')}</div>
+        <p class="ask">¿Quieres saber cómo pagar la inscripción? <a class="js-wa" href="#" data-msg="Hola, quiero saber cómo pagar la inscripción de ${esc(NOMBRE)}.">Escríbenos</a></p>`;
     },
     patrocinar() {
-      const P = C.patrocinio || { paquetes: [] };
-      const cards = P.paquetes.map(k => `<div class="pk ${k.id === 'principal' ? 'pk--main' : ''}">
-          <div class="pk__top"><b>${esc(k.nombre)}</b>${P.mostrarPrecios ? `<span>${money(k.precio)}</span>` : ''}</div>
-          ${k.cupos ? `<small class="pk__cupos">${k.cupos === 1 ? 'Cupo único' : k.cupos + ' cupos'}</small>` : ''}
-          <ul>${k.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
-      return `<h3 id="sheet-title">Patrocina</h3><p class="sub">Tu marca en ${esc(NOMBRE)}: en la cancha, en el Camerino y en el resumen de cada partido.${P.nota ? ' ' + esc(P.nota) : ''}</p>
-        <div class="pks">${cards}</div>${P.premioEspecial ? `<p class="sub">🎁 ${esc(P.premioEspecial)}</p>` : ''}
-        <a class="btn btn--wa js-wa" href="#" data-msg="Hola, quiero patrocinar ${esc(NOMBRE)}.">Quiero patrocinar</a>`;
+      return `<h3 id="sheet-title">Patrocina</h3><p class="sub">Tu marca en ${esc(NOMBRE)}: en la cancha, en el Camerino y en el video de cada partido. Tenemos paquetes desde el patrocinador principal hasta uno sencillo.</p>
+        <a class="btn btn--wa js-wa" href="#" data-msg="Hola, quiero conocer los paquetes de patrocinio de ${esc(NOMBRE)}.">Pide los paquetes por WhatsApp</a>`;
     },
     whatsapp() {
       const q = ['¿Cómo inscribo a mi equipo?', '¿Cuáles son los medios de pago?', '¿Qué es el Camerino?', '¿Quedan cupos?', '¿Cuánto vale el arbitraje?', 'Quiero patrocinar el torneo'];
@@ -768,20 +763,25 @@
   /* =========================================================
      INCLUYE: lo que trae la inscripción
      ========================================================= */
-  const PREVIEW = {
-    camerino: `<div class="pv pv-phone"><i class="pv-notch"></i><div class="pv-row"><span class="pv-shirt"></span><div><b>Tu equipo</b><small>Grupo A · 2º</small></div></div><div class="pv-table"><p><span>1</span>Galácticos<b>6</b></p><p class="me"><span>2</span>Tu equipo<b>4</b></p><p><span>3</span>Rayo FC<b>3</b></p></div><div class="pv-chips"><span>Plantilla</span><span>Tabla</span><span>Goles</span></div></div>`,
-    resumen: `<div class="pv pv-video"><div class="pv-play"></div><div class="pv-bar"><i></i></div><p class="pv-score"><span>Tu equipo</span><b>3 – 2</b><span>Rayo FC</span></p></div>`,
-    var: `<div class="pv pv-var"><div class="pv-screen"><span>VAR</span><i class="pv-line"></i></div><p>Revisando jugada…</p></div>`,
-    arbitros: `<div class="pv pv-ref"><span class="pv-card y"></span><span class="pv-card r"></span><svg viewBox="0 0 48 48"><circle cx="18" cy="28" r="12"/><path d="M28 22h16v8H30"/></svg></div>`,
-    petos: `<div class="pv pv-bib"><svg viewBox="0 0 80 80"><path d="M26 8l-16 8 6 16 8-4v44h32V28l8 4 6-16-16-8c-2 6-8 10-14 10s-12-4-14-10z"/><text x="40" y="56" text-anchor="middle">10</text></svg></div>`,
-    carta: `<div class="pv pv-mvp"><div class="pv-mvp__card"><b>91</b><small>MVP</small><span class="pv-mvp__ph"></span><p>Figura de la fecha</p></div></div>`,
-    foto: `<div class="pv pv-photo"><div class="pv-frame"><span></span><span></span><span></span><span></span><span></span></div><p>Foto oficial</p></div>`
+  const INC_ICON = {
+    resumen: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
+    foto: '<path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>',
+    carta: '<path d="M6 3h12v15l-6 3-6-3z"/><path d="M12 7.5l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z"/>',
+    var: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M13.5 6.5v7" stroke-dasharray="1.6 1.6"/>',
+    arbitros: '<circle cx="9" cy="14.5" r="5"/><path d="M12.5 11H21v3.5h-5"/><path d="M6 5l1.5 2M10 3.5v2.5M14 5l-1.5 2"/>',
+    petos: '<path d="M8.5 3L4 5.5l1.8 4.5L8 9v12h8V9l2.2 1 1.8-4.5L15.5 3c-.6 1.8-1.9 2.8-3.5 2.8S9.1 4.8 8.5 3z"/>',
+    camerino: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 18.5h3"/><path d="M9.5 10.5l1.8 1.8 3.4-3.6"/>'
   };
   function incluye() {
     const el = $('#incluye'); if (!el) return;
     el.innerHTML = C.incluye.map((x, i) => `<article class="inc__card ${x.destacado ? 'is-big' : ''}">
-      <div class="inc__pv" aria-hidden="true">${PREVIEW[x.id] || ''}</div>
-      <div class="inc__txt"><span class="inc__n">${String(i + 1).padStart(2, '0')}</span><small class="inc__tag">${esc(x.tag || '')}</small><b>${esc(x.titulo)}</b><p>${esc(x.texto)}</p></div>
+      <div class="inc__top">
+        <span class="inc__ico" aria-hidden="true"><svg viewBox="0 0 24 24">${INC_ICON[x.id] || ''}</svg></span>
+        <span class="inc__grp">${esc(x.grupo || '')}</span>
+        <span class="inc__n">${String(i + 1).padStart(2, '0')}</span>
+      </div>
+      <b class="inc__t">${esc(x.titulo)}</b>
+      <p class="inc__p">${esc(x.texto)}</p>
     </article>`).join('');
     const dots = $('#inc-dots');
     if (dots) {
@@ -822,9 +822,10 @@
     // En equipos lentos, las animaciones siguen el tiempo real en vez de congelarse
     if (hasGsap) gsap.ticker.lagSmoothing(1200, 33);
     nombre(); categories(); prizes(); agenda(); incluye();
+    $$('.js-wa-link').forEach(a => { a.href = waLink(a.dataset.msg); a.target = '_blank'; a.rel = 'noopener'; });
     sheets(); countdown();
     if (has3D) {
-      try { scenes.home = homeScene(); scenes.trophy = trophyScene(); renderPrize(false); }
+      try { scenes.trophy = trophyScene(); renderPrize(false); }
       catch (err) { console.warn('3D no disponible:', err); }
     }
     window.FCApp = {
@@ -840,11 +841,5 @@
     router();
     intro();
     if (current !== 'inicio') enterAnim(current);
-    // Aviso una sola vez: dónde está "Más"
-    let seen = false; try { seen = localStorage.getItem('fc-tip') === '1'; } catch (e) {}
-    if (!seen) {
-      setTimeout(() => { $('#tip').classList.add('show'); }, 4200);
-      setTimeout(() => { $('#tip').classList.remove('show'); try { localStorage.setItem('fc-tip', '1'); } catch (e) {} }, 9500);
-    }
   });
 })();

@@ -59,13 +59,13 @@ window.FAITHCUP = {
 
   // Lo que incluye la inscripción. destacado: true sale grande.
   incluye: [
-    { id: 'camerino', icono: '📲', titulo: 'Camerino', tag: 'La app de tu equipo', texto: 'Plantilla, camiseta, tabla y estadísticas de tu equipo en el celular.', destacado: true },
-    { id: 'resumen', icono: '🎬', titulo: 'Resumen de cada partido', tag: 'Para tus redes', texto: 'Video con los goles y las mejores jugadas de cada partido.', destacado: true },
-    { id: 'var', icono: '📺', titulo: 'VAR en las finales', tag: 'Sin polémica', texto: 'Las jugadas dudosas de la final se revisan en video.' },
-    { id: 'arbitros', icono: '🟨', titulo: 'Árbitros', tag: 'En cada partido', texto: 'Árbitro en todos los partidos del torneo.' },
-    { id: 'petos', icono: '🎽', titulo: 'Petos', tag: 'Listos para jugar', texto: 'Petos para los partidos.' },
-    { id: 'carta', icono: '⭐', titulo: 'Jugador de la fecha', tag: 'Su carta oficial', texto: 'La figura de cada fecha recibe su carta para redes.' },
-    { id: 'foto', icono: '📸', titulo: 'Foto oficial', tag: 'De tu equipo', texto: 'Foto profesional de tu equipo antes de arrancar.' }
+    { id: 'resumen', grupo: 'Medios', titulo: 'Video resumen', texto: 'Cada partido con sus goles y mejores jugadas, listo para tus redes.', destacado: true },
+    { id: 'foto', grupo: 'Medios', titulo: 'Foto oficial', texto: 'Foto profesional de tu equipo antes de arrancar.' },
+    { id: 'carta', grupo: 'Medios', titulo: 'Jugador de la fecha', texto: 'La figura de cada fecha recibe su carta oficial para redes.' },
+    { id: 'var', grupo: 'Cancha', titulo: 'VAR en las finales', texto: 'Las jugadas dudosas de la final se revisan en video.' },
+    { id: 'arbitros', grupo: 'Cancha', titulo: 'Árbitros', texto: 'Arbitraje en todos los partidos. Se paga aparte, unos $60.000 por equipo por partido.' },
+    { id: 'petos', grupo: 'Cancha', titulo: 'Petos', texto: 'Petos listos para cada partido.' },
+    { id: 'camerino', grupo: 'App', titulo: 'Camerino', texto: 'La app de tu equipo: plantilla, tabla y estadísticas en el celular.', destacado: true }
   ],
 
   // Paquetes de patrocinio · PRECIOS POR CONFIRMAR (cámbialos aquí)

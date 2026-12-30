@@ -182,3 +182,35 @@ em{font-family:var(--f-display);font-style:italic;font-weight:900;font-stretch:7
 .pv-phone{margin-top:18px;height:168px}
 .result__main{background:linear-gradient(160deg,rgba(200,240,0,.14),rgba(200,240,0,.03))!important;border-color:var(--line-2)!important}
 .sheet-cat{margin-top:30px}
+
+/* =========== Tercera vuelta: más minimalista =========== */
+.aurora::after{display:none}
+.aurora{background:radial-gradient(70% 45% at 50% -10%,rgba(200,240,0,.10),transparent 70%),#050605}
+.home__brand,.crest{display:none}
+
+/* Logo de Arena Sports + CUP 2027 en una sola pieza */
+.lockup{margin:0 0 18px;display:flex;flex-direction:column;align-items:center;line-height:1}
+.lockup__logo{width:min(62vw,250px);height:auto;filter:drop-shadow(0 18px 36px rgba(0,0,0,.7))}
+.lockup__cup{display:flex;align-items:center;gap:12px;margin-top:10px}
+.lockup__cup i{display:block;width:34px;height:3px;background:var(--lime);transform:skewX(-20deg)}
+.lockup__cup b{font-family:var(--f-display);font-weight:900;font-stretch:72%;font-style:italic;font-size:clamp(46px,14vw,72px);color:var(--lime);letter-spacing:.02em}
+.lockup__cup span{font-family:var(--f-display);font-weight:800;font-stretch:72%;font-style:italic;font-size:clamp(46px,14vw,72px);color:#f3f6ee}
+@media (max-height:740px){.lockup__logo{width:min(48vw,190px)}.lockup__cup b,.lockup__cup span{font-size:clamp(38px,11vw,56px)}}
+.home__wa{display:inline-flex;margin-top:18px;text-decoration:none}
+
+/* Línea "¿Quieres saber más? Escríbenos" */
+.ask{margin:14px auto 0;text-align:center;font-size:13.5px;color:var(--muted)}
+.ask a{color:var(--lime);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(200,240,0,.4)}
+
+/* Incluye: tarjetas limpias que solo se deslizan de lado */
+.inc{touch-action:pan-x;overscroll-behavior-x:contain;padding-bottom:10px}
+.inc__card{flex:0 0 min(70vw,260px);padding:18px 18px 20px;background:linear-gradient(180deg,#0e110b,#090b07);gap:0}
+.inc__card.is-big{background:linear-gradient(180deg,rgba(200,240,0,.12),#090b07 70%)}
+.inc__pv,.inc__txt{display:none}
+.inc__top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.inc__ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:rgba(200,240,0,.1);border:1px solid rgba(200,240,0,.28)}
+.inc__ico svg{width:24px;height:24px;fill:none;stroke:var(--lime);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.inc__grp{font-family:var(--f-label);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.inc__top .inc__n{position:static;margin-left:auto;font-size:30px;color:rgba(255,255,255,.07)}
+.inc__t{display:block;font-family:var(--f-display);font-weight:900;font-stretch:75%;font-style:italic;text-transform:uppercase;font-size:28px;line-height:.95;color:#fff}
+.inc__p{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
