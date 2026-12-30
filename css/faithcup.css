@@ -478,3 +478,12 @@ em{font-family:var(--f-serif);font-style:italic;font-weight:400;color:var(--gold
 .inc__card--big .inc__ico{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:rgba(46,230,255,.16);border:1px solid rgba(46,230,255,.35)}
 .inc__tag{position:absolute;top:10px;right:12px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);background:rgba(46,230,255,.12);padding:3px 8px;border-radius:999px}
 .inc__cta{display:flex;justify-content:center;margin:14px 0 6px}
+
+/* ---------- Paquetes de patrocinio ---------- */
+.pks{display:grid;gap:10px;margin:4px 0 12px}
+.pk{padding:14px;border-radius:18px;background:var(--glass-2);border:1px solid var(--line)}
+.pk--main{border-color:rgba(46,230,255,.5);background:linear-gradient(150deg,rgba(46,230,255,.16),rgba(139,92,246,.12))}
+.pk__top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pk__top b{font-size:15px}.pk__top span{font-weight:800;color:var(--lime);white-space:nowrap}
+.pk__cupos{display:block;margin-top:2px;font-size:11px;font-weight:700;color:var(--muted)}
+.pk ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:rgba(255,255,255,.8)}

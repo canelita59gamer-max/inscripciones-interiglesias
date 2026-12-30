@@ -1,13 +1,13 @@
 /* =========================================================
    TORNEO DE MICRO ARENA SPORTS · FEBRERO 2027 (versión de prueba)
    Todo lo que se muestra en la página sale de aquí.
-   NOMBRE PROVISIONAL: se cambia solo en "nombre" y "nombreCorto".
+   Nombre: Arena Sports Cup 2027. Se cambia solo en "nombre" y "nombreCorto".
    Fechas, premios y calendario son tentativos.
    ========================================================= */
 window.FAITHCUP = {
-  // ⬇️ Cambia el nombre del torneo SOLO aquí
-  nombre: 'Arena Cup',
-  nombreCorto: ['Arena', 'Cup'],
+  // ⬇️ Cambia el nombre del torneo SOLO aquí (elegido en la llamada del 30 dic)
+  nombre: 'Arena Sports Cup',
+  nombreCorto: ['Arena Sports', 'Cup 2027'],
   edicion: '1ª edición',
   subtitulo: 'Micro libre 5 vs 5',
   anio: 2027,
@@ -67,6 +67,21 @@ window.FAITHCUP = {
     { id: 'foto', icono: '📸', titulo: 'Foto oficial del equipo', texto: 'Foto profesional de tu equipo para redes.' }
   ],
 
+  // Paquetes de patrocinio · PRECIOS POR CONFIRMAR (cámbialos aquí)
+  patrocinio: {
+    mostrarPrecios: true,
+    nota: 'Precios por confirmar.',
+    paquetes: [
+      { id: 'principal', nombre: 'Patrocinador principal', precio: 600000, cupos: 1,
+        items: ['El torneo lleva tu nombre', 'Tu logo en los trofeos', 'Comercial en los partidos', 'Exclusivo de tu rubro'] },
+      { id: 'petos', nombre: 'Patrocinador de petos', precio: 300000, cupos: 2,
+        items: ['Tu logo en los petos de un equipo', 'Todo lo del paquete sencillo'] },
+      { id: 'sencillo', nombre: 'Patrocinador', precio: 150000, cupos: null,
+        items: ['Tu logo en el Camerino', 'Tu logo en las publicaciones', 'Tu logo en el backing'] }
+    ],
+    premioEspecial: 'Un patrocinador también puede regalar un premio especial, como el del mejor jugador.'
+  },
+
   categorias: [
     {
       id: 'libre', nombre: 'Libre', deporte: 'Microfútbol', icono: 'ball', destacada: true,
@@ -78,7 +93,10 @@ window.FAITHCUP = {
       minEquipos: 8, maxEquipos: 12, inscritos: 0,
       inscripcion: 400000,
       arbitraje: 60000,
-      premio: { tipo: 'dinero', tercero: 'Medallas', escalas: [
+      premio: { tipo: 'dinero', tercero: 'Medallas',
+        fisicos: 'Cerca de $1.000.000 en premios físicos: trofeos y medallas propios de Arena',
+        especial: 'Premio al mejor jugador, regalado por un patrocinador',
+        escalas: [
         { min: 12, campeon: 1200000, sub: 800000 },
         { min: 8, campeon: 800000, sub: 400000 }
       ] },
@@ -137,7 +155,7 @@ window.FAITHCUP = {
   faq: [
     { p: '¿Quién puede inscribirse?', r: 'Cualquier equipo de 5 contra 5 con jugadores de 15 años o más. No es interiglesias: está abierto a todos.' },
     { p: '¿Cuánto cuesta?', r: 'La inscripción vale $400.000 por equipo y va toda a premios. El arbitraje se paga aparte, unos $60.000 por equipo por partido.' },
-    { p: '¿Cuánto es el premio?', r: 'Hasta $1.200.000 para el campeón. Con 12 equipos o más: $1.200.000 campeón y $800.000 subcampeón. Con 8 equipos: $800.000 y $400.000. El tercero recibe medallas.' },
+    { p: '¿Cuánto es el premio?', r: 'Hasta $1.200.000 en efectivo para el campeón, más cerca de $1.000.000 en premios físicos (trofeos y medallas).  Con 12 equipos o más: $1.200.000 campeón y $800.000 subcampeón. Con 8 equipos: $800.000 y $400.000. El tercero recibe medallas.' },
     { p: '¿Qué es el Camerino?', r: 'La app de tu equipo: tu plantilla, tu camiseta, tus estadísticas y todo lo del torneo en el celular.' },
     { p: '¿Cuándo es?', r: 'Mediados de febrero de 2027 en Riverside. Las fechas exactas se confirman al cerrar inscripciones.' }
   ]

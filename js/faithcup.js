@@ -258,7 +258,7 @@
     pg.fillStyle = grd; pg.fillRect(0, 0, 512, 128);
     pg.strokeStyle = '#7a5410'; pg.lineWidth = 6; pg.strokeRect(8, 8, 496, 112);
     pg.fillStyle = '#4a3208'; pg.textAlign = 'center'; pg.textBaseline = 'middle';
-    pg.font = '900 50px Arial, sans-serif'; pg.fillText(NOMBRE.toUpperCase(), 256, 56);
+    pg.font = '900 ' + Math.min(50, Math.floor(820 / NOMBRE.length)) + 'px Arial, sans-serif'; pg.fillText(NOMBRE.toUpperCase(), 256, 56);
     pg.font = '700 22px Arial, sans-serif'; pg.fillText('CAMPEÓN', 256, 98);
     const ptex = new THREE.CanvasTexture(pc); ptex.encoding = THREE.sRGBEncoding; ptex.anisotropy = 4;
     const plate = new THREE.Mesh(new THREE.CylinderGeometry(.953, .953, .16, 48, 1, true, -.55, 1.1),
@@ -437,7 +437,7 @@
     categoria(id) {
       const c = C.categorias.find(x => x.id === id);
       const st = estadoCat(c);
-      const premio = c.premio.tipo === 'dinero' ? 'Hasta ' + money(c.premio.escalas[0].campeon) + ' + medallas' : 'Trofeo + medallas';
+      const premio = c.premio.tipo === 'dinero' ? 'Hasta ' + money(c.premio.escalas[0].campeon) + ' + trofeo y medallas' : 'Trofeo + medallas';
       return `<span class="badge badge--${st.cls}">${st.txt}</span>
         <h3 id="sheet-title">${esc(c.nombre)}</h3><p class="sub">${esc(c.deporte)} · ${esc(c.edad)} · nacidos ${esc(c.nacimiento)}</p>
         <div class="kv">
@@ -448,6 +448,8 @@
           <div class="wide"><small>Cuándo juega</small><b>${esc(c.cuando)}</b></div>
           <div class="wide"><small>Equipo</small><b>${esc(c.jugadores)}</b></div>
           <div class="wide"><small>Partidos</small><b>${esc(c.partido)}</b></div>
+          ${c.premio.fisicos ? `<div class="wide"><small>Además</small><b>${esc(c.premio.fisicos)}</b></div>` : ''}
+          ${c.premio.especial ? `<div class="wide"><small>Premio especial</small><b>${esc(c.premio.especial)}</b></div>` : ''}
           ${c.arbitraje ? `<div class="wide"><small>Arbitraje</small><b>Aparte · unos ${money(c.arbitraje)} por equipo por partido</b></div>` : ''}
           <div class="wide"><small>Para abrir</small><b>Mínimo ${c.minEquipos} equipos · máximo ${c.maxEquipos}</b></div>
         </div>
@@ -495,7 +497,13 @@
         <div class="acc">${C.faq.map(f => `<details><summary>${esc(f.p)}</summary><div class="body">${esc(f.r)}</div></details>`).join('')}</div>`;
     },
     patrocinar() {
-      return `<h3 id="sheet-title">Patrocina</h3><p class="sub">Tu marca en las vallas de la cancha, en el resumen de cada partido y en la carta del jugador de la fecha.</p>
+      const P = C.patrocinio || { paquetes: [] };
+      const cards = P.paquetes.map(k => `<div class="pk ${k.id === 'principal' ? 'pk--main' : ''}">
+          <div class="pk__top"><b>${esc(k.nombre)}</b>${P.mostrarPrecios ? `<span>${money(k.precio)}</span>` : ''}</div>
+          ${k.cupos ? `<small class="pk__cupos">${k.cupos === 1 ? 'Cupo único' : k.cupos + ' cupos'}</small>` : ''}
+          <ul>${k.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
+      return `<h3 id="sheet-title">Patrocina</h3><p class="sub">Tu marca en ${esc(NOMBRE)}: en la cancha, en el Camerino y en el resumen de cada partido.${P.nota ? ' ' + esc(P.nota) : ''}</p>
+        <div class="pks">${cards}</div>${P.premioEspecial ? `<p class="sub">🎁 ${esc(P.premioEspecial)}</p>` : ''}
         <a class="btn btn--wa js-wa" href="#" data-msg="Hola, quiero patrocinar ${esc(NOMBRE)}.">Quiero patrocinar</a>`;
     },
     whatsapp() {
@@ -703,7 +711,7 @@
     } else { countTo(camp, p.campeon); countTo(sub, p.sub); }
     $('#pz-camp-x').hidden = $('#pz-sub-x').hidden = !!p.especie;
     const esc2 = cat.premio.escalas || [];
-    $('#pz-note').textContent = p.especie ? 'Premio en especie' : esc2.map(e => `Con ${e.min}${e === esc2[0] ? ' o más' : ''} equipos: ${money(e.campeon)} y ${money(e.sub)}`).join(' · ') + (cat.premio.tercero ? ' · 3er puesto: ' + cat.premio.tercero.toLowerCase() : '');
+    $('#pz-note').textContent = p.especie ? 'Premio en especie' : esc2.map(e => `Con ${e.min}${e === esc2[0] ? ' o más' : ''} equipos: ${money(e.campeon)} y ${money(e.sub)}`).join(' · ') + (cat.premio.tercero ? ' · 3er puesto: ' + cat.premio.tercero.toLowerCase() : '') + (cat.premio.fisicos ? '. ' + cat.premio.fisicos + '.' : '');
     $('#pz-format-txt').textContent = (cat.formato || ['Grupos', 'Semis', 'Final']).map(x => x.split(' ')[0] === 'Fase' ? 'Grupos' : x.split(' ')[0]).join(' → ');
     scenes.trophy && scenes.trophy.set(1, 0);
     if (animate && hasGsap) gsap.fromTo('#pz-result', { scale: .96 }, { scale: 1, duration: .5, ease: 'back.out(3)' });
@@ -751,9 +759,10 @@
   }
   // Nombre del torneo (sale de config.js)
   function nombre() {
-    document.title = NOMBRE + ' · Arena Sports';
+    document.title = NOMBRE;
     const [a, b] = C.nombreCorto || [C.nombre, ''];
-    $('#home-t1') && ($('#home-t1').textContent = a);
+    const t1 = $('#home-t1');
+    if (t1) { t1.textContent = a; if (a.length > 9) { const k = 9 / a.length; t1.style.fontSize = `clamp(${Math.round(56 * k)}px, ${(19 * k).toFixed(1)}vw, ${Math.round(150 * k)}px)`; } }
     $('#home-t2') && ($('#home-t2').textContent = b);
     $('#home-chip') && ($('#home-chip').textContent = C.edicion + ' · ' + C.subtitulo);
     $('#home-fechas') && ($('#home-fechas').textContent = C.fechasCorto);
